@@ -1,9 +1,9 @@
 // The content framework's card body (docs/design/layers.md): the blocks a
-// trail's data fills in. Station: the player, the sign row, the
-// machine-translation note, the fields, the text with the photos it places,
-// the recordings, the other photos. Item 0: the player, the cover, the
-// subtitle, the note, the text, the recordings, the facts, the station list
-// (the shell's), photos, links, publisher and footer. A trail's theme.css
+// trail's data fills in. Station: the sign row, the machine-translation
+// note, the fields, the player, the text with the photos it places, the
+// recordings, the other photos. Item 0: the cover, the subtitle, the note,
+// the player, the text, the recordings, the facts, the station list (the
+// shell's), photos, links, publisher and footer. A trail's theme.css
 // restyles these classes.
 
 import type { Image, Item, Localized, Logo, Trail } from "../trail-types.ts";
@@ -14,9 +14,8 @@ import { renderPlayer, renderRecording } from "./player-view.ts";
 import { PLACED_RUN, placedIn } from "./placed.ts";
 
 export function renderBody(ctx: BodyContext): string {
-  // The first row is what the peek shows (docs/design/surface.md, Depth).
   const player = ctx.track ? renderPlayer(ctx.track, ctx.s) : "";
-  return ctx.item.n === 0 ? player + overviewBody(ctx) : stationBody(ctx, player);
+  return ctx.item.n === 0 ? overviewBody(ctx, player) : stationBody(ctx, player);
 }
 
 function stationBody(ctx: BodyContext, player: string): string {
@@ -30,9 +29,10 @@ function stationBody(ctx: BodyContext, player: string): string {
   const signRow = sign ? `<div class="sign-row" data-peek><p class="sign-label">${sign.replace("{n}", String(item.n))}</p></div>` : "";
   const text = textWithPictures(item, tx, s);
   return `
-    ${player}${signRow}
+    ${signRow}
     ${ctx.machineNote}
     ${fields ? `<dl class="fields">${fields}</dl>` : ""}
+    ${player}
     ${text.html ? `<div class="prose">${text.html}</div>` : ""}
     ${recordings(ctx)}
     ${figures(item, tx, s, text.placed)}`;
@@ -114,7 +114,7 @@ function routeFact({ trail, tx, s }: BodyContext): string {
   return `${start || `${s.station} 1`} – ${end || `${s.station} ${trail.items.length - 1}`}`;
 }
 
-function overviewBody(ctx: BodyContext): string {
+function overviewBody(ctx: BodyContext, player: string): string {
   const { trail, item, lang, tx, s } = ctx;
   const facts: [string, string][] = [];
   if (tx(trail.lengthStated)) facts.push([s.length, esc(tx(trail.lengthStated))]);
@@ -146,6 +146,7 @@ function overviewBody(ctx: BodyContext): string {
     ${tx(trail.subtitle) ? `<p class="lead">${esc(tx(trail.subtitle))}</p>` : ""}
     ${__THEMENWEG_DEMO__ ? `<p class="demo-note">${esc(s.demoNote)}</p>` : ""}
     ${ctx.machineNote}
+    ${player}
     ${text.html ? `<div class="prose">${text.html}</div>` : ""}
     ${recordings(ctx)}
     <dl class="fields facts">${facts.map(([k, v]) => `<div class="field"><dt>${k}</dt><dd>${v}</dd></div>`).join("")}</dl>

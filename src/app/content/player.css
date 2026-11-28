@@ -1,7 +1,5 @@
 /* The audio player in a card (content/player-view.ts; player.ts plays it). Only the theme's tokens: whatever
-   restyles the site restyles this. Class names: .player, .player-*.
-   No frame or padding: the peek shows the row whole, and its height is map
-   given away (docs/design/surface.md, Depth). */
+   restyles the site restyles this. Class names: .player, .player-*. */
 
 .player {
   display: grid;

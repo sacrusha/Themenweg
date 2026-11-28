@@ -31,7 +31,7 @@ Three layers:
   data, the engine's line), the
   settings, walking help, the engine's words, and the audio.
 - **Content framework** (`src/app/content/`): the blocks a card body is
-  made of (player view, sign row, machine-translation note, fields, text,
+  made of (sign row, machine-translation note, fields, player view, text,
   photos with credits; on the overview the cover, facts, links, publisher,
   footer), styled by a trail's `theme.css`.
 - **Content** (`trails/<id>/`): the data and the look.

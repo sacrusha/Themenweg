@@ -5,8 +5,7 @@
 // it: one audio element belongs to the page. The shell hands it the item's
 // track as data (`show`); the body's views (`.player[data-audio]`,
 // content/player-view.ts) are bound after each render, whichever track they
-// name. Audio belongs to the card in view:
-// selecting another card stops it. While it plays, the lock screen and
+// name. While it plays, the lock screen and
 // headphones get the Media Session controls, so the phone can stay in the
 // pocket.
 

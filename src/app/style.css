@@ -613,6 +613,10 @@ button {
 .card-body {
   padding: 8px 16px;
 }
+/* Nearer the text it reads than what stands above it. */
+.card-body > .player {
+  margin: 14px 0 6px;
+}
 /* The body's first block starts at that gap, whatever its own margin. */
 .card-body > :first-child {
   margin-top: 0;
@@ -872,12 +876,6 @@ a[href^="tel:"] {
 }
 .card-body > .cover:first-child {
   margin-top: -8px;
-}
-/* What follows the player stands close under it, whatever its own margin
-   (so this rule comes after the cover's): at the peek it is the line the
-   screen's edge cuts, and a gap above it would be map given away. */
-.card-body > .player + * {
-  margin-top: 6px;
 }
 .cover > img {
   display: block;
