@@ -42,7 +42,7 @@ One sign can serve two stations (a building and the square in front of it), so t
 
 ### Arrival points
 
-The ways on and off the trail that the trail names (docs/design/trail-content.md, Arrival points), a railway station, a bus stop, a lift, are marked with their kind's pictogram on a rounded square, smaller than a station's marker and in one neutral colour: a sign's shape among the stations' discs, so it reads as the way there rather than a place of the trail. They lie under the start's waymark and the stations, for the waymark's reason (Along the trail). One that a station's marker would partly cover gives way until the zoom parts them, as half a pictogram beside a number reads as a digit. They show whatever is selected: a visitor at station 9 who wants to leave looks for them there. A tap shows beside the mark what it is, its name as the timetable has it, the trail's line on it and its link; the selection and the sheet stay, and a tap elsewhere on the map closes it.
+The ways on and off the trail that the trail names (docs/design/trail-content.md, Arrival points), a railway station, a bus stop, a lift, are marked with their kind's pictogram on a rounded square, smaller than a station's marker and in one neutral colour: a sign's shape among the stations' discs, so it reads as the way there rather than a place of the trail. They lie under the start's waymark and the stations, for the waymark's reason (Along the trail). They show whatever is selected: a visitor at station 9 who wants to leave looks for them there. A tap shows beside the mark what it is, its name as the timetable has it, the trail's line on it and its link; the selection and the sheet stay, and a tap elsewhere on the map closes it.
 
 ### Bounds
 

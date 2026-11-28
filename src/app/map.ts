@@ -30,8 +30,6 @@ const OBJECT_LAYERS = ["object-fill", "object-edge", "object-ghost", "object-ban
 const SMALL = 20, RING = 11, BAND = 16;
 /** Pixels between an object and its name below it. */
 const GAP = 4;
-/** An arrival point's mark, as a disc: its rounded square's half-width and a little more (on-map.ts, ARRIVAL). */
-const ARRIVAL_R = 13;
 /** Pixels by which a station's object reaches out beside its selected marker, so it shows (objectZoom). */
 const OBJECT_OUT = 14;
 /** The route's opacity where it passes beneath something. */
@@ -55,7 +53,6 @@ export class TrailMap {
   private pins: Marker[] = [];
   /** Markers the map's closest zoom can't tell apart (sideBySide): each group's numbers, in order. */
   private together: number[][] = [];
-  private arrivals: { el: HTMLElement; at: [number, number] }[] = [];
   /** The selection's neighbours stepped out beside it (nudge()). */
   private nudged = new Set<number>();
   private nameEl: HTMLElement;
@@ -120,9 +117,8 @@ export class TrailMap {
         this.showArrival(a);
       });
       new Marker({ element: el, anchor: "center" }).setLngLat(a.position).addTo(this.map);
-      return { el, at: a.position };
+      return el;
     });
-    this.arrivals = arrivals;
     // A start before station 1 is item 0's place: its marker is the waymark and selects the overview.
     // First in the page, so the stations' markers lie over it at the same z-index (select()).
     const startAt = trail.start?.position;
@@ -157,7 +153,6 @@ export class TrailMap {
     this.map.on("zoom", () => {
       this.placeName();
       this.nudge();
-      this.clearArrivals();
     });
     this.map.on("zoomend", () => this.updateObjects());
     this.map.on("click", (e) => {
@@ -171,7 +166,7 @@ export class TrailMap {
     });
     const repaint = () => {
       this.markers.forEach(paintMarker);
-      arrivals.forEach((a) => paintArrival(a.el));
+      arrivals.forEach(paintArrival);
       this.paintName();
     };
     repaint();
@@ -332,24 +327,8 @@ export class TrailMap {
     });
     this.spread();
     this.nudge();
-    this.clearArrivals();
     this.updateLeg();
     this.updateObjects();
-  }
-
-  /**
-   * An arrival point's mark gives way where a station's marker covers part
-   * of it (docs/design/surface.md, Arrival points): half a pictogram beside
-   * a number reads as a digit. Zoomed in, the two part and it is back.
-   */
-  private clearArrivals() {
-    if (!this.arrivals.length) return;
-    const stations = this.trail.items.slice(1).map((it) => ({ at: this.map.project(this.pins[it.n].getLngLat()).add(this.pins[it.n].getOffset()), r: this.radius(it.n) }));
-    for (const a of this.arrivals) {
-      const p = this.map.project(a.at);
-      const covered = stations.some((st) => Math.hypot(p.x - st.at.x, p.y - st.at.y) < st.r + ARRIVAL_R);
-      a.el.style.visibility = covered ? "hidden" : "";
-    }
   }
 
   /** A station marker's radius as drawn now, in pixels. */
