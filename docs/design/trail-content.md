@@ -171,17 +171,7 @@ src/app/style.css, so an engine change can move them; photos carry `data-shape` 
 the text places stand in a `.photo-run` there, and of the others the first
 is `.photo-lead`, the rest inside `.photo-insets`.
 
-A face sets where its letters sit in every box that centres them: the
-head's buttons, the language choice, the stations' numbers, the player. The
-box centres the face's line, from its ascent to its descent, not its
-capitals. Where the ascent less the descent is the capital height, as in the
-engine's Public Sans, the capitals sit in the middle; a face with another
-balance sits off by half the difference in all those boxes at once (0.06 em
-is a pixel at the text's size). Where its `hhea`, typo and win metrics
-differ and it doesn't set USE_TYPO_METRICS, systems differ in which they
-take. A correction box by box leaves
-the next box off; the face's metrics, set where the face is made or subset,
-reach them all.
+A face sets where its letters sit in every box that centres them: the head's buttons, the language choice, the stations' numbers, the player. The box centres the face's line, from its ascent to its descent, not its capitals. Where the ascent less the descent is the capital height, as in the engine's Public Sans, the capitals sit in the middle; a face with another balance sits off by half the difference in all those boxes at once (0.06 em is a pixel at the text's size). Where its `hhea`, typo and win metrics differ and it doesn't set USE_TYPO_METRICS, systems differ in which they take. A correction box by box leaves the next box off; the face's metrics, set where the face is made or subset, reach them all. A difference well under a pixel is not worth that: the demo's Besley sits 0.04 em low, and with its metrics reset the figures in the head's buttons, at 17 px, moved up by most of a pixel, from 0.2 to 0.6 px low to 0.3 to 0.7 px high, while the disc's, at 16 px, didn't move (measured in headless Edge). Its files are as published.
 
 A publisher's look is often a ground more than an accent: the title on the
 brand's colour, a pale panel under the facts. A part of the card takes a
@@ -219,42 +209,17 @@ licence.
 
 #### Objects
 
-Purpose: a visitor can tell what a station is about in the world, and
-where it is, when that isn't where the sign stands: planning at home,
-walking there, standing at the sign.
+Purpose: a visitor can tell what a station is about in the world, and where it is, when that isn't where the sign stands: planning at home, walking there, standing at the sign.
 
-A station's `position` is its sign, which visitors find by the map; the
-sign leads them on to what it is about, and that can lie elsewhere: a
-school's roof seen from the bridge the sign stands on, rocks in a river
-off a landing, a building across a square or some hundreds of metres
-off. Where a station has such a thing, `object` names it and gives its
-shape, which the map draws (docs/design/surface.md, Objects). An object
-is optional, and is a real, defined thing; a station about a theme with
-nothing in particular to look at has none.
+A station's `position` is its sign, which visitors find by the map; the sign leads them on to what it is about, and that can lie elsewhere: a school's roof seen from the bridge the sign stands on, rocks in a river off a landing, a building across a square or some hundreds of metres off. Where a station has such a thing, `object` names it and gives its shape, which the map draws (docs/design/surface.md, Objects). An object is optional, and is a real, defined thing; a station about a theme with nothing in particular to look at has none.
 
-- `name`, required, text: what the thing is, in a few words; the map
-  shows it beside the shape, wrapping a long one, and the card says the
-  rest.
-- `geometry`: a GeoJSON geometry in WGS84: a `Polygon` for a thing with
-  an extent (a roof, a pond, a meadow), a `LineString` for a thing along
-  a line (a hedge, a wall, a stretch of a stream), a `Point` for a thing
-  at a spot (a tree, a statue), or their `Multi` forms for a thing in
-  parts (two rocks). The geometry alone, not a Feature; a polygon's rings
-  end on their first point.
-- `gone`, text: where the thing is gone and the sign is all that remains
-  of it, what became of it, as the trail says it ("demolished in 1984,
-  flats since"). The map then draws where it stood
-  as gone, with this under its name (docs/design/surface.md, Objects).
-  Its geometry is where it stood: a shape from an older edition of the
-  national map or a plan, or a point where only the spot is known.
-- `source`: where the geometry comes from, where that isn't the
-  publisher's own (Sources, below): `"osm"` for a shape taken from
-  OpenStreetMap.
+- `name`, required, text: what the thing is, in a few words; the map shows it with the shape, wrapping a long one, and the card says the rest.
+- `nameSide`: the side of the thing its name stands on, as the map shows it, north up: `"above"`, `"below"`, `"left"`, `"right"`, or a corner, `"above-left"`, `"above-right"`, `"below-left"`, `"below-right"`. Without one, the name stands inside a shape that has room for it at the map's scale, else below; with one, on that side at every scale. The map looks for no free place (docs/design/surface.md, Objects), so a name's place is judged by looking at it, with its station selected, at the scale the station opens at and zoomed in from there: it should read in full, and not lie on a neighbour's object, where it reads as that one's name. The station's own marker is often what covers it, where the sign stands on its object or right below it. Further out, a marker over part of the name does no harm.
+- `geometry`: a GeoJSON geometry in WGS84: a `Polygon` for a thing with an extent (a roof, a pond, a meadow), a `LineString` for a thing along a line (a hedge, a wall, a stretch of a stream), a `Point` for a thing at a spot (a tree, a statue), or their `Multi` forms for a thing in parts (two rocks). The geometry alone, not a Feature; a polygon's rings end on their first point.
+- `gone`, text: where the thing is gone and the sign is all that remains of it, what became of it, as the trail says it ("demolished in 1984, flats since"). The map then draws where it stood as gone, with this under its name (docs/design/surface.md, Objects). Its geometry is where it stood: a shape from an older edition of the national map or a plan, or a point where only the spot is known.
+- `source`: where the geometry comes from, where that isn't the publisher's own (Sources, below): `"osm"` for a shape taken from OpenStreetMap.
 
-OpenStreetMap maps many such things as shapes (buildings, ponds, islets).
-A shape can also be traced on the aerial. `npm run check` prints each object's
-distance from its sign, where swapped coordinates or the wrong building
-show as an unlikely figure.
+OpenStreetMap maps many such things as shapes (buildings, ponds, islets). A shape can also be traced on the aerial. `npm run check` prints each object's distance from its sign, where swapped coordinates or the wrong building show as an unlikely figure.
 
 ### text.&lt;lang&gt;.md
 

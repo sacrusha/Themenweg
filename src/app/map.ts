@@ -6,7 +6,7 @@ import { AttributionControl, LngLat as MLLngLat, Map as MLMap, Marker, MercatorC
 // Bundled by Vite (?worker&url), so the build target lowers its syntax too (vite.config.ts).
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url";
 import "maplibre-gl/dist/maplibre-gl.css";
-import type { Arrival, Basemap, CreditUse, LngLat, Localized, RouteDrawing, Trail } from "./trail-types.ts";
+import type { Arrival, Basemap, CreditUse, LngLat, Localized, NameSide, RouteDrawing, Trail } from "./trail-types.ts";
 import type { Strings } from "./strings.ts";
 import { store } from "./store.ts";
 import { textFor } from "./language.ts";
@@ -28,10 +28,13 @@ const DEFAULT_BASEMAPS: Basemap[] = [{ label: { en: "Map", de: "Karte" }, style:
 const OBJECT_LAYERS = ["object-fill", "object-edge", "object-ghost", "object-band", "object-point"];
 /** An object's look on the map, in pixels: a shape smaller than SMALL across is drawn with a ring of radius RING, as a point is; a line is a band up to BAND wide. */
 const SMALL = 20, RING = 11, BAND = 16;
-/** Pixels between an object and its name below it. */
+/** Pixels between an object and its name beside it. */
 const GAP = 4;
-/** Pixels by which a station's object reaches out beside its selected marker, so it shows (objectZoom). */
-const OBJECT_OUT = 14;
+/** The sides of an object its name can stand on (StationObject.nameSide), as steps across and down the screen. */
+const SIDES: Record<NameSide, [number, number]> = {
+  below: [0, 1], above: [0, -1], right: [1, 0], left: [-1, 0],
+  "below-right": [1, 1], "below-left": [-1, 1], "above-right": [1, -1], "above-left": [-1, -1],
+};
 /** The route's opacity where it passes beneath something. */
 const UNDER = 0.4;
 
@@ -53,8 +56,6 @@ export class TrailMap {
   private pins: Marker[] = [];
   /** Markers the map's closest zoom can't tell apart (sideBySide): each group's numbers, in order. */
   private together: number[][] = [];
-  /** The selection's neighbours stepped out beside it (nudge()). */
-  private nudged = new Set<number>();
   private nameEl: HTMLElement;
   private nameMark: Marker;
   private selected = 0;
@@ -148,12 +149,11 @@ export class TrailMap {
       if (!it.object) continue;
       const ms = flatPositions(it.object.geometry.coordinates).map((p) => MercatorCoordinate.fromLngLat(p));
       const xs = ms.map((q) => q.x), ys = ms.map((q) => q.y);
-      this.objectBoxes.set(it.n, { x0: Math.min(...xs), y0: Math.min(...ys), x1: Math.max(...xs), y1: Math.max(...ys), south: new MercatorCoordinate(0, Math.max(...ys)).toLngLat().lat, north: new MercatorCoordinate(0, Math.min(...ys)).toLngLat().lat });
+      const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+      const corner = (x: number, y: number) => new MercatorCoordinate(x, y).toLngLat();
+      this.objectBoxes.set(it.n, { x0, y0, x1, y1, south: corner(x0, y1).lat, north: corner(x0, y0).lat, west: corner(x0, y0).lng, east: corner(x1, y0).lng });
     }
-    this.map.on("zoom", () => {
-      this.placeName();
-      this.nudge();
-    });
+    this.map.on("zoom", () => this.placeName());
     this.map.on("zoomend", () => this.updateObjects());
     this.map.on("click", (e) => {
       const { x, y } = e.point;
@@ -210,7 +210,6 @@ export class TrailMap {
     this.map.setStyle(this.styleFor(this.basemaps[i]), { diff: false });
     this.placePins();
     this.spread();
-    this.nudge();
     this.placeName();
   }
 
@@ -236,7 +235,6 @@ export class TrailMap {
       const at = n === 0 ? this.trail.start?.position : this.trail.items[n]?.position;
       if (at) pin.setLngLat(moved[n] ?? at).setOffset([0, 0]);
     });
-    this.nudged.clear();
     this.together = sideBySide(this.pins);
   }
 
@@ -326,55 +324,8 @@ export class TrailMap {
       paintMarker(el);
     });
     this.spread();
-    this.nudge();
     this.updateLeg();
     this.updateObjects();
-  }
-
-  /** A station marker's radius as drawn now, in pixels. */
-  private radius(n: number): number {
-    return (Number(this.markers[n].dataset.size) || 28) / 2 + (n === this.selected ? 3 : 0);
-  }
-
-  /**
-   * The zoom at which the selection's object reaches out beside its marker,
-   * which at a coarser scale covers it (docs/design/surface.md, Camera).
-   * Undefined for a station without one.
-   */
-  private objectZoom(n: number): number | undefined {
-    const object = this.trail.items[n].object;
-    if (!object) return undefined;
-    const at = MercatorCoordinate.fromLngLat(this.pins[n].getLngLat());
-    const far = Math.max(...flatPositions(object.geometry.coordinates).map((p) => {
-      const q = MercatorCoordinate.fromLngLat(p);
-      return Math.hypot(q.x - at.x, q.y - at.y);
-    }));
-    return far > 0 ? Math.log2((this.radius(n) + OBJECT_OUT) / far / 512) : undefined;
-  }
-
-  /**
-   * The stations before and after the selection step out beside it where
-   * its larger marker would cover them, along the line between the two, as
-   * far as it takes; zoomed in until they part, they stand where they are
-   * (docs/design/surface.md, Markers on one spot).
-   */
-  private nudge() {
-    for (const k of this.nudged) this.pins[k].setOffset([0, 0]);
-    this.nudged.clear();
-    const n = this.selected;
-    if (n === 0) return;
-    const grouped = (i: number) => this.together.some((g) => g.includes(i));
-    const p = this.map.project(this.pins[n].getLngLat()).add(this.pins[n].getOffset());
-    for (const k of [n - 1, n + 1]) {
-      if (k < 1 || k >= this.trail.items.length || grouped(k)) continue;
-      const q = this.map.project(this.pins[k].getLngLat());
-      const dx = q.x - p.x, dy = q.y - p.y, d = Math.hypot(dx, dy);
-      const need = this.radius(n) + this.radius(k) + 2;
-      if (d >= need) continue;
-      const [ux, uy] = d > 0.5 ? [dx / d, dy / d] : [Math.sign(k - n), 0];
-      this.pins[k].setOffset([ux * (need - d), uy * (need - d)]);
-      this.nudged.add(k);
-    }
   }
 
   /** Each group of sideBySide() in a row on its spot, in order, as wide as its markers are now. */
@@ -422,8 +373,6 @@ export class TrailMap {
     if (!inView) return;
     const duration = this.reduceMotion.matches ? 0 : 450;
     if (opened && n > 0) return this.bring(n, padding, this.close(n), duration);
-    const part = this.objectZoom(n);
-    if (part !== undefined && part > this.map.getZoom() + 0.05) return this.bring(n, padding, Math.min(part, this.close(n)), duration, from);
     const it = this.trail.items[n];
     if (n === 0 ? this.trail.items.slice(1).every((s) => inView(s.position!)) : inView(it.position!) && (!it.object || this.nameInView(padding))) return;
     this.bring(n, padding, this.map.getZoom(), duration, from);
@@ -447,9 +396,7 @@ export class TrailMap {
     }
     const object = this.trail.items[n].object;
     if (object) needed.push(...flatPositions(object.geometry.coordinates));
-    // The object's name can stand below or above the shape, centred on it: room for it inside the view's edges.
-    const name = this.nameSize();
-    this.place(this.trail.items[n].position!, needed, near, padding, maxZoom, duration, object ? { side: name.w / 2, across: RING + GAP + name.h } : undefined);
+    this.place(this.trail.items[n].position!, needed, near, padding, maxZoom, duration, object ? (zoom) => this.nameBox(n, zoom) : undefined);
   }
 
   /** The visitor, on a tap of the locate button (docs/design/surface.md, Walking help). */
@@ -468,16 +415,17 @@ export class TrailMap {
    * middle where that spares a zoom-out. It then stands as near the middle
    * of the view as keeps that in the resting view, or as much of it as fits.
    * Above a raised card the view is a strip: the scale stays the resting
-   * view's, and lowering the sheet shows the rest. `clear`: pixels kept
-   * clear beside, above and below what is to show, where something hangs off it
-   * (an object's name).
+   * view's, and lowering the sheet shows the rest. `hang`: the box, in
+   * pixels from `at` at the zoom chosen, of something that hangs off what is
+   * to show at a size of its own (an object's name): it has no say in the
+   * zoom, and comes into the view before `near` does, after `needed`.
    *
    * If this gets unwieldy: mirroring `needed` and `near` around `at` and
    * fitting that box (cameraForBounds at the resting padding, maxZoom the
    * current zoom, `near` only as far as NEIGHBOURHOOD allows) puts `at`
    * exactly in the middle, at most about half a zoom level further out.
    */
-  private place(at: [number, number], needed: [number, number][], near: [number, number][], padding: Padding, maxZoom: number, duration: number, clear?: { side: number; across: number }) {
+  private place(at: [number, number], needed: [number, number][], near: [number, number][], padding: Padding, maxZoom: number, duration: number, hang?: (zoom: number) => Rect) {
     const m = this.map, el = m.getContainer();
     const W = el.clientWidth, H = el.clientHeight;
     const view = spans(padding, W, H), rest = spans(this.resting?.() ?? padding, W, H);
@@ -494,7 +442,7 @@ export class TrailMap {
     const fits = (r: { lo: number; hi: number }[]) => {
       let size = Infinity;
       for (const i of [0, 1]) {
-        const [f0, f1] = inset(rest[i], i ? clear?.across : clear?.side, i ? clear?.across : clear?.side), [c0, c1] = middle(rest[i]), { lo, hi } = r[i];
+        const [f0, f1] = inset(rest[i]), [c0, c1] = middle(rest[i]), { lo, hi } = r[i];
         if (hi > 0) size = Math.min(size, (f1 - c0) / hi);
         if (lo < 0) size = Math.min(size, (c1 - f0) / -lo);
         if (hi > lo) size = Math.min(size, (f1 - f0) / (hi - lo));
@@ -504,15 +452,20 @@ export class TrailMap {
     let size = Math.min(worldSize(Math.min(maxZoom, m.getMaxZoom())), fits(must), Math.max(fits(all), worldSize(NEIGHBOURHOOD)));
     const zoom = Math.max(m.getMinZoom(), Math.log2(Math.max(size, 1e-9) / 512));
     size = worldSize(zoom);
+    const hung = hang?.(zoom);
     const [x, y] = [0, 1].map((i) => {
-      const [f0, f1] = inset(rest[i], i ? clear?.across : clear?.side, i ? clear?.across : clear?.side), [c0, c1] = middle(view[i]);
-      const range = (r: { lo: number; hi: number }[]) => [Math.max(c0, f0 - size * r[i].lo), Math.min(c1, f1 - size * r[i].hi)];
+      const [f0, f1] = inset(rest[i]), [c0, c1] = middle(view[i]);
+      const px = (r: { lo: number; hi: number }[], box?: Rect) => ({ lo: Math.min(size * r[i].lo, box ? (i ? box.t : box.l) : 0), hi: Math.max(size * r[i].hi, box ? (i ? box.b : box.r) : 0) });
+      // What is to be in view, in pixels from `at`, each a part of the one before: where one doesn't fit, the next is tried.
+      const wanted = hung ? [px(all, hung), px(must, hung), px(must)] : [px(all), px(must)];
       // Where nothing has to give way, the middle; else the place nearest to one where it wouldn't.
-      const ideal = (r: { lo: number; hi: number }[]) => (f0 - size * r[i].lo + f1 - size * r[i].hi) / 2;
-      const [aFrom, aTo] = range(all), [mFrom, mTo] = range(must);
-      if (aFrom <= aTo) return hold((view[i][0] + view[i][1]) / 2, aFrom, aTo);
-      if (mFrom <= mTo) return hold(ideal(all), mFrom, mTo);
-      return hold(ideal(must), c0, c1);
+      let ideal = (view[i][0] + view[i][1]) / 2;
+      for (const { lo, hi } of wanted) {
+        const from = Math.max(c0, f0 - lo), to = Math.min(c1, f1 - hi);
+        if (from <= to) return hold(ideal, from, to);
+        ideal = (f0 - lo + f1 - hi) / 2;
+      }
+      return hold(ideal, c0, c1);
     });
     const was = m.project(at);
     const far = Math.abs(zoom - m.getZoom()) > 1 || Math.abs(was.x - x) > W || Math.abs(was.y - y) > H;
@@ -701,15 +654,15 @@ export class TrailMap {
   }
 
   /** Each object's extent in Mercator units, for its size on screen. */
-  private objectBoxes = new Map<number, { x0: number; y0: number; x1: number; y1: number; south: number; north: number }>();
+  private objectBoxes = new Map<number, { x0: number; y0: number; x1: number; y1: number; south: number; north: number; west: number; east: number }>();
 
-  private screenSize(n: number): { w: number; h: number } {
-    const b = this.objectBoxes.get(n)!, size = worldSize(this.map.getZoom());
+  private screenSize(n: number, zoom = this.map.getZoom()): { w: number; h: number } {
+    const b = this.objectBoxes.get(n)!, size = worldSize(zoom);
     return { w: (b.x1 - b.x0) * size, h: (b.y1 - b.y0) * size };
   }
 
-  private small(n: number): boolean {
-    const { w, h } = this.screenSize(n);
+  private small(n: number, zoom?: number): boolean {
+    const { w, h } = this.screenSize(n, zoom);
     return Math.max(w, h) < SMALL;
   }
 
@@ -725,50 +678,57 @@ export class TrailMap {
     if (object) paintName(this.nameEl, this.tx(object.name), object.gone && this.tx(object.gone));
   }
 
-  /**
-   * The name inside a shape with room for it; else below the shape, its
-   * ring or the middle of its line, so it doesn't cover the thing it names;
-   * above it where the station's own marker would cover it there.
-   */
+  /** The name in its place (namePlace). */
   private placeName() {
-    const object = this.trail.items[this.selected]?.object;
-    if (!object) {
+    if (!this.trail.items[this.selected]?.object) {
       this.nameMark.remove();
       return;
     }
-    const { w, h } = this.screenSize(this.selected);
+    const p = this.namePlace(this.selected);
+    this.nameMark.setLngLat(p.at).setOffset([p.dx, p.dy]).addTo(this.map);
+  }
+
+  /**
+   * Where the name of n's object stands at `zoom`, as the pixels from `at`
+   * to its middle (docs/design/surface.md, Objects): on the side the trail
+   * gives; without one, inside a shape with room for it, else below. The
+   * side is the shape's box's, a ring's, or a line's at its middle. What
+   * else is there has no say: markers may lie over the name.
+   */
+  private namePlace(n: number, zoom = this.map.getZoom()): { at: LngLat; dx: number; dy: number } {
+    const object = this.trail.items[n].object!, type = object.geometry.type;
     const { w: nw, h: nh } = this.nameSize();
-    const box = this.objectBoxes.get(this.selected)!;
-    const shape = object.geometry.type === "Polygon" || object.geometry.type === "MultiPolygon";
-    const places: { at: [number, number]; dy: number }[] = [];
-    if (this.small(this.selected) || object.geometry.type === "Point" || object.geometry.type === "MultiPoint") {
-      places.push({ at: object.at, dy: RING + GAP + nh / 2 }, { at: object.at, dy: -(RING + GAP + nh / 2) });
-    } else if (!shape) {
-      places.push({ at: object.at, dy: BAND / 2 + GAP + nh / 2 }, { at: object.at, dy: -(BAND / 2 + GAP + nh / 2) });
-    } else {
-      if (w >= nw + 16 && h >= nh + 16) places.push({ at: object.at, dy: 0 });
-      places.push({ at: [object.at[0], box.south], dy: GAP + nh / 2 }, { at: [object.at[0], box.north], dy: -(GAP + nh / 2) });
+    const [sx, sy] = SIDES[object.nameSide ?? "below"];
+    const small = this.small(n, zoom);
+    if (!small && !object.nameSide && (type === "Polygon" || type === "MultiPolygon")) {
+      const { w, h } = this.screenSize(n, zoom);
+      if (w >= nw + 16 && h >= nh + 16) return { at: object.at, dx: 0, dy: 0 };
     }
-    const marker = this.markers[this.selected]?.getBoundingClientRect(), frame = this.map.getContainer().getBoundingClientRect();
-    const covered = ({ at, dy }: { at: [number, number]; dy: number }) => {
-      if (!marker) return false;
-      const q = this.map.project(at), x = q.x + frame.left, y = q.y + dy + frame.top;
-      return x + nw / 2 > marker.left && x - nw / 2 < marker.right && y + nh / 2 > marker.top && y - nh / 2 < marker.bottom;
-    };
-    const { at, dy } = places.find((p) => !covered(p)) ?? places[0];
-    this.nameMark.setLngLat(at).setOffset([0, dy]).addTo(this.map);
+    // What is drawn reaches this far beyond where the name hangs: a ring, half a band, nothing for a shape's box; at a corner, along the diagonal.
+    const reach = (small || type === "Point" || type === "MultiPoint" ? RING : type === "LineString" || type === "MultiLineString" ? BAND / 2 : 0) * (sx && sy ? Math.SQRT1_2 : 1);
+    const box = this.objectBoxes.get(n)!, [lng, lat] = object.at;
+    // Several points or a shape: beside their box. A ring or a line: beside its middle.
+    const boxed = !small && type !== "Point" && type !== "LineString" && type !== "MultiLineString";
+    const at: LngLat = boxed ? [sx < 0 ? box.west : sx > 0 ? box.east : lng, sy < 0 ? box.north : sy > 0 ? box.south : lat] : object.at;
+    return { at, dx: sx * (reach + GAP + nw / 2), dy: sy * (reach + GAP + nh / 2) };
+  }
+
+  /** The name's box at `zoom`, in pixels from n's position: what the camera keeps in view with the station (place()). */
+  private nameBox(n: number, zoom = this.map.getZoom()): Rect {
+    const p = this.namePlace(n, zoom), { w, h } = this.nameSize(), size = worldSize(zoom);
+    const a = MercatorCoordinate.fromLngLat(p.at), o = MercatorCoordinate.fromLngLat(this.trail.items[n].position!);
+    const x = (a.x - o.x) * size + p.dx, y = (a.y - o.y) * size + p.dy;
+    return { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
   }
 
   private nameSize(): { w: number; h: number } {
     return { w: parseFloat(this.nameEl.style.width) || 0, h: parseFloat(this.nameEl.style.height) || 0 };
   }
 
-  /** Whether the selection's object's name, where placeName put it, is wholly on the map `padding` leaves. */
+  /** Whether the selection's object's name is wholly on the map `padding` leaves. */
   private nameInView(padding: Padding): boolean {
-    const el = this.map.getContainer(), { w, h } = this.nameSize();
-    const q = this.map.project(this.nameMark.getLngLat()), dy = this.nameMark.getOffset().y;
-    const x = q.x, y = q.y + dy;
-    return x - w / 2 >= padding.left && x + w / 2 <= el.clientWidth - padding.right && y - h / 2 >= padding.top && y + h / 2 <= el.clientHeight - padding.bottom;
+    const el = this.map.getContainer(), n = this.selected, box = this.nameBox(n), o = this.map.project(this.trail.items[n].position!);
+    return o.x + box.l >= padding.left && o.x + box.r <= el.clientWidth - padding.right && o.y + box.t >= padding.top && o.y + box.b <= el.clientHeight - padding.bottom;
   }
 
   /**
@@ -871,7 +831,6 @@ function crosses(ax: number, ay: number, bx: number, by: number, x0: number, y0:
 
 const hold = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-/** MapLibre's world size in pixels at a zoom. */
 /**
  * Markers closer than a marker's width at the map's closest zoom (one sign
  * for two stations, docs/design/surface.md, Markers on one spot): grouped,
@@ -897,6 +856,7 @@ function sideBySide(pins: Marker[]): number[][] {
   return together;
 }
 
+/** MapLibre's world size in pixels at a zoom. */
 function worldSize(zoom: number): number {
   return 512 * 2 ** zoom;
 }
@@ -909,10 +869,10 @@ function spans(p: Padding, w: number, h: number): [number, number][] {
   ];
 }
 
-/** A span less a margin for the markers, which narrows with the span, and at least `start` and `end` where given. */
-function inset([a, b]: [number, number], start = 0, end = 0): [number, number] {
-  const margin = Math.max(0, Math.min(36, (b - a) / 5)), most = (b - a) / 3;
-  return [a + Math.max(margin, Math.min(start, most)), b - Math.max(margin, Math.min(end, most))];
+/** A span less a margin for the markers, which narrows with the span. */
+function inset([a, b]: [number, number]): [number, number] {
+  const margin = Math.max(0, Math.min(36, (b - a) / 5));
+  return [a + margin, b - margin];
 }
 
 /** The middle third of a span: where a thing brought into view stands. */

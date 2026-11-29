@@ -633,6 +633,12 @@ button {
   -webkit-hyphens: auto;
   hyphens: auto;
 }
+/* A station's title under the way strip's middle, where its number is
+   (docs/design/surface.md, Depth); its lines even, as centred lines read. */
+.way-strip + .title {
+  text-align: center;
+  text-wrap: balance;
+}
 
 /* The selection's look, as on the map: the selected marker, the edge button. */
 .badge {

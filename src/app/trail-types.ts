@@ -103,12 +103,17 @@ export interface Item {
   object?: StationObject;
 }
 
+/** A side of an object as the map shows it, north up. */
+export type NameSide = "below" | "above" | "right" | "left" | "below-right" | "below-left" | "above-right" | "above-left";
+
 /** A station's object: a real thing, drawn on the map as its shape. */
 export interface StationObject {
   name: Localized;
   geometry: GeoJSON.Point | GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.MultiLineString | GeoJSON.Polygon | GeoJSON.MultiPolygon;
-  /** Where its name stands: inside a shape, at a line's middle, at a point. */
+  /** What its name hangs off: a point inside a shape, a line's middle, a point. */
   at: LngLat;
+  /** The side its name stands on, where the trail gives one (docs/design/trail-content.md, Objects). */
+  nameSide?: NameSide;
   /** Where the thing is gone: what became of it, as the trail says it ("demolished 1984"). */
   gone?: Localized;
 }

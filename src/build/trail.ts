@@ -6,7 +6,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { basename, join, relative, resolve } from "node:path";
 import { imageSize } from "image-size";
 import { marked, type Token, type Tokens } from "marked";
-import type { Arrival, ArrivalKind, Basemap, Endpoint, Item, LngLat, Localized, Logo, Recording, StationObject, Trail } from "../app/trail-types.ts";
+import type { Arrival, ArrivalKind, Basemap, Endpoint, Item, LngLat, Localized, Logo, NameSide, Recording, StationObject, Trail } from "../app/trail-types.ts";
 import { flatPositions, routeLines, toLocal, walkedRoute } from "../app/geo.ts";
 import { readDrawings } from "./drawings.ts";
 import { computeLegs, type LegReport } from "./legs.ts";
@@ -49,6 +49,9 @@ marked.use({ hooks: { preprocess: keepUnits } });
 /** The kinds of arrival point the map has a mark for (on-map.ts). */
 const ARRIVAL_KINDS: ArrivalKind[] = ["train", "bus", "lift", "parking"];
 
+/** The sides an object's name can stand on (app/map.ts, SIDES). */
+const NAME_SIDES: NameSide[] = ["below", "above", "right", "left", "below-right", "below-left", "above-right", "above-left"];
+
 /** The fields the format knows, per kind of object (docs/design/trail-content.md). */
 const KNOWN = {
   trail: ["languages", "machineTranslated", "title", "shortTitle", "subtitle", "publisher", "duration", "walkMinutes", "length", "gettingThere", "start", "end", "arrivals", "links", "stationFields", "images", "theme", "mark", "brandName", "cover", "footer", "map", "audio", "recordings", "sources"],
@@ -60,7 +63,7 @@ const KNOWN = {
   audio: ["voices", "rate", "say", "captions"],
   station: ["title", "shortTitle", "position", "fields", "images", "recordings", "object"],
   recording: ["title", "file", "url", "lang"],
-  object: ["name", "geometry", "gone", "source"],
+  object: ["name", "nameSide", "geometry", "gone", "source"],
   stationField: ["key", "label"],
   link: ["label", "url"],
   basemap: ["label", "style", "tiles", "tileSize", "maxzoom", "attribution", "source", "drawing"],
@@ -587,11 +590,12 @@ function readObject(o: any, where: string, { loc, fail, unknown }: Checks): Stat
   }
   const geometry = { type: g.type, coordinates: g.coordinates } as StationObject["geometry"];
   const gone = o.gone === undefined ? undefined : loc(o.gone, `${where}.gone`, true);
-  return { name, geometry, at: nameAt(geometry), ...(gone ? { gone } : {}) };
+  const side = o.nameSide === undefined || NAME_SIDES.includes(o.nameSide) ? (o.nameSide as NameSide | undefined) : (fail(`${where}.nameSide`, `expected one of ${NAME_SIDES.join(", ")}`), undefined);
+  return { name, geometry, at: nameAt(geometry), ...(side ? { nameSide: side } : {}), ...(gone ? { gone } : {}) };
 }
 
 /**
- * Where an object's name stands on the map: a point itself (several: their
+ * The point an object's name hangs off on the map (app/map.ts, namePlace): a point itself (several: their
  * middle); a line's middle along its length (several: the longest's);
  * inside a shape, the point farthest from its edges (several: the largest).
  */
