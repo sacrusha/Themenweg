@@ -33,6 +33,7 @@ import { EDGE_SELECTION, paintEdgeSelection } from "./on-map.ts";
 import { session, store } from "./store.ts";
 import { uiStrings } from "./strings.ts";
 import { mountLanguage, pickLanguage, textFor } from "./language.ts";
+import { mountTopBar } from "./top-bar.ts";
 
 const lang = pickLanguage(trail);
 const s = uiStrings(lang);
@@ -179,6 +180,9 @@ try {
 }
 // The language toggle (a change reloads; where the visitor is has been saved first).
 mountLanguage(trail, lang, () => saveNow());
+// The bar at the top of the screen (docs/design/surface.md, The top bar).
+const topBar = document.getElementById("top-bar")!;
+mountTopBar(topBar, trail, lang, s, () => select(0));
 
 // What is out of view, at the map's edge (docs/design/surface.md, Off screen):
 // the selection first, so the visitor's mark is the one that moves aside.
@@ -250,7 +254,7 @@ const mapTop = () => (attribution ? attribution.offsetTop + attribution.offsetHe
 /** How far out the map's buttons have slid: 0 (in place) to 1 (gone). */
 function controlsOut(): number {
   if (!portrait()) return 0;
-  return Math.min(1, Math.max(0, (MAP_STRIP + SLIDE - mapBottom()) / SLIDE));
+  return Math.min(1, Math.max(0, (MAP_STRIP + SLIDE - (mapBottom() - topBar.offsetHeight)) / SLIDE));
 }
 
 /**
@@ -370,18 +374,10 @@ function setPeek() {
   if (stay) sheet.scrollTop = peekAt;
 }
 new ResizeObserver(setPeek).observe(head);
-/** A trail's name too wide for the overview's button fades out at its edge (style.css, .go-overview-name[data-cut]). */
-function fitOrient() {
-  const name = head.querySelector<HTMLElement>(".go-overview-name");
-  if (!name) return;
-  delete name.dataset.cut;
-  if (name.getClientRects().length > 0 && name.scrollWidth > name.clientWidth) name.dataset.cut = "";
-}
 /**
  * A title longer than its two lines in the head is set smaller, down to
  * TITLE_LEAST of its size, before it is cut: cut, "Stadtrechtsurkunde von
- * 1296" lost its year, and a word too long to stand beside the number left
- * the number alone on the first line.
+ * 1296" lost its year.
  */
 const TITLE_LEAST = 0.8;
 function fitTitle() {
@@ -391,13 +387,9 @@ function fitTitle() {
   const size = parseFloat(getComputedStyle(title).fontSize);
   for (let f = 0.95; f >= TITLE_LEAST - 0.001 && title.scrollHeight > title.clientHeight + 1; f -= 0.05) title.style.fontSize = `${size * f}px`;
 }
-function fitHead() {
-  fitOrient();
-  fitTitle();
-}
-new ResizeObserver(fitHead).observe(head);
-void document.fonts.ready.then(fitHead);
-document.fonts.addEventListener("loadingdone", fitHead);
+new ResizeObserver(fitTitle).observe(head);
+void document.fonts.ready.then(fitTitle);
+document.fonts.addEventListener("loadingdone", fitTitle);
 /** The sheet at its peek, or at its lowest (portrait). */
 function sheetAt(): "peek" | "low" | undefined {
   if (!portrait()) return undefined;
@@ -462,7 +454,7 @@ function render(n: number) {
   body.innerHTML = parts.body;
   end.innerHTML = parts.end;
   card.dataset.n = String(n);
-  fitHead();
+  fitTitle();
   setPeek();
   showMore();
   player.show(parts.track);

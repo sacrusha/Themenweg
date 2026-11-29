@@ -73,7 +73,7 @@
 .map-toast {
   position: absolute;
   left: 50%;
-  top: calc(var(--safe-top) + 56px);
+  top: calc(var(--safe-top) + var(--top-bar) + 56px);
   transform: translateX(-50%);
   z-index: 5;
   width: max-content;
@@ -91,5 +91,11 @@
 @media (prefers-reduced-motion: reduce) {
   .locate[data-state="asking"] svg {
     animation: none;
+  }
+}
+/* Side by side the top bar is beside the map. */
+@media (min-aspect-ratio: 1/1) {
+  .map-toast {
+    top: calc(var(--safe-top) + 56px);
   }
 }

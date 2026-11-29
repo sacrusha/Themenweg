@@ -1,10 +1,10 @@
 // The seam between the shell and the content framework (docs/design/layers.md).
 //
-// The shell owns the card's head (prev / overview / next, the number and
-// title, the language choice), its end ("Next" and the engine's line), the
-// map, the settings and audio. A body renderer owns what lies between: it
-// gets the item and what the shell has prepared for it, and returns the
-// body's HTML.
+// The shell owns the bar at the top of the screen, the card's head (the row
+// for moving along the trail and the title), its end ("Next" and the
+// engine's line), the map, the settings and audio. A body renderer owns what
+// lies between: it gets the item and what the shell has prepared for it, and
+// returns the body's HTML.
 //
 // What the shell relies on in a body:
 // - Its first element is the lead. The peek (docs/design/surface.md, Depth)
@@ -42,6 +42,8 @@ export interface BodyContext {
   machineNote: string;
   /** Item 0 only: the station list, the shell's navigation, for the body to place. */
   stations: string;
+  /** A station only: what is left of the walk, in one line (way.ts), the shell's, for the body to place. "" on a trail without legs. */
+  wayRest: string;
 }
 
 export type BodyRenderer = (ctx: BodyContext) => string;

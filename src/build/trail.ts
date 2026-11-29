@@ -51,7 +51,7 @@ const ARRIVAL_KINDS: ArrivalKind[] = ["train", "bus", "lift", "parking"];
 
 /** The fields the format knows, per kind of object (docs/design/trail-content.md). */
 const KNOWN = {
-  trail: ["languages", "machineTranslated", "title", "shortTitle", "subtitle", "publisher", "duration", "walkMinutes", "length", "gettingThere", "start", "end", "arrivals", "links", "stationFields", "images", "theme", "mark", "signLabel", "brandName", "cover", "footer", "map", "audio", "recordings", "sources"],
+  trail: ["languages", "machineTranslated", "title", "shortTitle", "subtitle", "publisher", "duration", "walkMinutes", "length", "gettingThere", "start", "end", "arrivals", "links", "stationFields", "images", "theme", "mark", "brandName", "cover", "footer", "map", "audio", "recordings", "sources"],
   map: ["basemaps", "margin"],
   endpoint: ["name", "position"],
   arrival: ["kind", "name", "position", "note", "link", "source"],
@@ -186,8 +186,6 @@ export function loadTrail(dir: string): SourceTrail {
     if (typeof v !== "string" || !/^#[0-9a-f]{6}$/i.test(v)) fail(`trail.json theme.${k}`, `expected a colour as "#rrggbb"`);
     else theme[k] = v;
   }
-  const signLabel = mapTexts(loc(raw.signLabel, "trail.json signLabel", false), (t) => marked.parseInline(t, { async: false }) as string);
-  for (const [k, t] of Object.entries(signLabel)) if (!t.includes("{n}")) fail(`trail.json signLabel.${k}`, `needs "{n}" where the station's number goes`);
   const cover = raw.cover === undefined ? undefined : readImages(dir, [raw.cover], "trail.json cover", checks)[0];
   const footer = {
     logos: readLogos(dir, raw.footer?.logos, "trail.json footer.logos", checks),
@@ -349,7 +347,6 @@ export function loadTrail(dir: string): SourceTrail {
     }),
     stationFields,
     theme,
-    signLabel,
     brandName,
     mark,
     cover,

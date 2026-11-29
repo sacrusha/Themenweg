@@ -92,7 +92,7 @@ export function languageRow(trail: Trail, lang: string, s: Strings): string {
 }
 
 /**
- * The language choice in the card's head and the "read the original"
+ * The language choice in the top bar and the "read the original"
  * buttons in cards. `before` runs just ahead of the reload:
  * main.ts saves where the visitor is.
  */

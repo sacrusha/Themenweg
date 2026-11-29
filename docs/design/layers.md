@@ -26,21 +26,22 @@ or, later, bring its own.
 Three layers:
 
 - **Shell** (`src/app/`): the map, the sheet, the selection, the address
-  and history, the card's head (prev / overview / next, the number and
-  title, the language choice) and end ("Next", the credits of the trail's
-  data, the engine's line), the
+  and history, the bar at the top of the screen (the trail's name, the
+  language choice), the card's head (the row for moving along the trail,
+  which on a station is its way strip, and the title) and end ("Next",
+  the credits of the trail's data, the engine's line), the
   settings, walking help, the engine's words, and the audio.
 - **Content framework** (`src/app/content/`): the blocks a card body is
-  made of (sign row, machine-translation note, fields, player view, text,
+  made of (machine-translation note, fields, player view, text,
   photos with credits; on the overview the cover, facts, links, publisher,
   footer), styled by a trail's `theme.css`.
 - **Content** (`trails/<id>/`): the data and the look.
 
 The seam is `src/app/content/context.ts`: a body renderer gets the item
 and what the shell has prepared (the text accessor, the engine's words, the
-item's audio track, the machine-translation note, and on the overview the
-station list, which is navigation and so belongs to the shell, for the
-body to place) and returns the body. What the shell relies on in a body is
+item's audio track, the machine-translation note, and what is navigation
+and so belongs to the shell, for the body to place: on the overview the
+station list, on a station the line on what is left of the walk) and returns the body. What the shell relies on in a body is
 stated there.
 
 Audio belongs to the shell: one audio element for the page, stopped when the

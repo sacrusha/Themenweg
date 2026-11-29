@@ -147,7 +147,8 @@ deploys the site through the Pages workflow.
   hidden. Thoughts on placement, a start for whoever designs it: the
   space above the card takes an inserted line without touching the
   head's layout; each scope has an element it belongs beside (the
-  overview, "Next" and the leg on the map, the title and the marker); a
+  overview, the leg's half of the head's strip, "Next" and the leg on the
+  map, the title and the marker); a
   visitor who listens sees a notice only if it is in view before play,
   and one who uses only the map sees it only on a marker or a leg; a
   notice that outlives its cause costs trust, so it needs the validity in
@@ -175,11 +176,11 @@ deploys the site through the Pages workflow.
 - The way from where the visitor stands, in the card's head: a live arrow
   and the distance to a station, and at a station an offer of its card
   ("Here: 9"). What it needs first: knowing which station is meant (The
-  surface, to rework: One and a half stations selected); room that isn't
-  the language choice's, which matters more even on the walk; a form that
+  surface, to rework: One and a half stations selected); room beside the
+  strip and the title; a form that
   doesn't read as a button; and an arrow that shows whether it points the
   way in the world (a heading known) or as on the map. Until then the
-  route, the dot and the leg's length at the card's end answer most of what
+  route, the dot and the leg's length in the head's strip answer most of what
   it would; a scale on the map is a candidate for the rest. The offer would
   spare only a tap on the marker beside the dot.
 - A static map image generated at build time (tiles over the trail's
@@ -257,7 +258,8 @@ ground.
   they reach 15, or switch to 15 on finishing 14 and then walk there; some
   use only the map. The site can't tell "what I am reading" from "where I
   am heading", and whatever depends on the station walked to inherits
-  that. After a step to the next station the map shows the leg between
+  that. The head's strip gives the legs on both sides of its station for that
+  reason (docs/design/surface.md, Distances and times). After a step to the next station the map shows the leg between
   the two (docs/design/surface.md, Camera), but draws it like the rest of
   the route: the leg it emphasises is the one leading on, unless walking
   help finds the visitor on the leg into the selection.

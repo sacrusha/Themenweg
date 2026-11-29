@@ -1,12 +1,12 @@
 // The content framework's card body (docs/design/layers.md): the blocks a
-// trail's data fills in. Station: the sign row, the machine-translation
-// note, the fields, the player, the text with the photos it places, the
-// recordings, the other photos. Item 0: the cover, the subtitle, the note,
-// the player, the text, the recordings, the facts, the station list (the
-// shell's), photos, links, publisher and footer. A trail's theme.css
-// restyles these classes.
+// trail's data fills in. Station: what is left of the walk (the shell's
+// line), the machine-translation note, the fields, the player, the text with
+// the photos it places, the recordings, the other photos. Item 0: the cover,
+// the subtitle, the note, the player, the text, the recordings, the facts,
+// the station list (the shell's), photos, links, publisher and footer. A
+// trail's theme.css restyles these classes.
 
-import type { Image, Item, Localized, Logo, Trail } from "../trail-types.ts";
+import type { Image, Item, Localized, Logo } from "../trail-types.ts";
 import { formatDistance, formatMinutes, type Strings } from "../strings.ts";
 import { attr, esc } from "../html.ts";
 import type { BodyContext } from "./context.ts";
@@ -23,13 +23,10 @@ function stationBody(ctx: BodyContext, player: string): string {
   const fields = trail.stationFields
     .filter((f) => tx(item.fields[f.key]))
     .map((f) => `<div class="field"><dt>${esc(tx(f.label))}</dt><dd>${esc(tx(item.fields[f.key]))}</dd></div>`)
-    .join("") + toEnd(ctx);
-  // The station named as its sign names it, so a visitor at the sign sees they have the right card.
-  const sign = tx(trail.signLabel);
-  const signRow = sign ? `<div class="sign-row" data-peek><p class="sign-label">${sign.replace("{n}", String(item.n))}</p></div>` : "";
+    .join("");
   const text = textWithPictures(item, tx, s);
   return `
-    ${signRow}
+    ${ctx.wayRest}
     ${ctx.machineNote}
     ${fields ? `<dl class="fields">${fields}</dl>` : ""}
     ${player}
@@ -75,34 +72,6 @@ function recordings({ item, lang, tx, s }: BodyContext): string {
     return renderRecording({ url: r.url, label: tx(r.title), art }, s, tag && tag.charAt(0).toLocaleUpperCase(lang) + tag.slice(1));
   });
   return `<section class="recordings"><h2>${esc(heading)}</h2><ul class="recordings-list">${rows.join("")}</ul></section>`;
-}
-
-/**
- * The walking time from this station to the walk's end (the trail's end, else
- * the last station), at the pace of item 0's: a visitor who joins mid-trail,
- * or walks it the other way, derives their own from it and the total. On a
- * walk that ends at its start, it is named as the rest of the walk: "back to
- * the start" read at station 2 as the way just come. Several legs rounded to
- * 5 minutes, as signposts round totals, a single leg to the minute, as under
- * "Next"; never less than the station after it gives, which the two
- * roundings would otherwise allow. None where no leg leads on or legs lack
- * times.
- */
-function toEnd({ trail, item, s }: BodyContext): string {
-  const minutes = minutesToEnd(trail, item.n);
-  if (minutes === undefined) return "";
-  const last = trail.items.length - 1;
-  const label = !trail.end ? s.walkTimeTo.replace("{n}", String(last)) : trail.end === "start" ? s.walkTimeRest : s.walkTimeToEnd;
-  return `<div class="field"><dt>${esc(label)}</dt><dd>${s.approx} ${formatMinutes(minutes, 1)}</dd></div>`;
-}
-
-/** The rounded minutes from station n to the walk's end, as toEnd shows them. */
-function minutesToEnd(trail: Trail, n: number): number | undefined {
-  const legs = trail.legs.filter((l) => l.from >= n);
-  if (!legs.length || legs.some((l) => l.minutes === undefined)) return undefined;
-  const sum = legs.reduce((total, l) => total + l.minutes!, 0);
-  if (legs.length === 1) return Math.max(1, Math.round(sum));
-  return Math.max(5, Math.round(sum / 5) * 5, minutesToEnd(trail, n + 1) ?? 0);
 }
 
 /** From where to where the walk goes (docs/design/trail-content.md, The walk's start and end). */

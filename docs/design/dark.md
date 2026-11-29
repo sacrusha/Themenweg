@@ -34,7 +34,7 @@ there is no switch, which would be one more thing to learn
   neither can a browser that darkens pages by its own rules
   (docs/design/robustness.md).
 - The trail's two colours: `accentDark` carries white text on buttons in
-  both. Where the accent is text or a line on paper (the sign label,
+  both. Where the accent is text or a line on paper (the trail's name in the top bar,
   links, focus), dark uses `accent` itself if it reads at 6:1 on the dark
   paper, else `accent` lightened until it does; the engine derives it, so
   a trail gives no third colour.

@@ -173,11 +173,9 @@ export interface Trail {
   links: { label: Localized; url: string }[];
   stationFields: { key: string; label: Localized }[];
   theme: { accent?: string; accentDark?: string };
-  /** How the trail's signs name a station, as inline HTML per language with "{n}" for its number. */
-  signLabel: Localized;
-  /** The trail's name as a brand, on the overview's button in every language; without one, the button says "Overview". */
+  /** The trail's name as a brand, in the top bar in every language; without one, the bar shows the trail's title. */
   brandName?: string;
-  /** The trail's own mark, a picture: where the engine otherwise draws its waymark for the trail (the overview's title and button, the page's icon). */
+  /** The trail's own mark, a picture: where the engine otherwise draws its waymark for the trail (the overview's title, the top bar, the page's icon). */
   mark?: string;
   /** The photo that opens item 0. */
   cover?: Image;

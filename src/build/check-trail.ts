@@ -71,9 +71,9 @@ try {
   }
   const recorded = t.items.filter((it) => it.recordings.length);
   if (recorded.length) console.log(`Recordings: ${recorded.map((it) => `${it.n} (${it.recordings.length})`).join(", ")}`);
-  // Two lines of the card's head beside the language choice hold about this
-  // many characters on a 360 px phone; word breaks make it an estimate.
-  const LONG_TITLE = 36;
+  // Two lines of the card's head hold about this many characters on a 360 px
+  // phone; word breaks make it an estimate.
+  const LONG_TITLE = 45;
   for (const lang of t.languages) {
     const long = t.items.filter((it) => (it.title[lang]?.length ?? 0) > LONG_TITLE && !it.shortTitle[lang]).map((it) => it.n);
     if (long.length) console.log(`Titles ${lang} over ${LONG_TITLE} characters without a shortTitle, likely cut off in the card's head on a phone: ${long.join(" ")}`);

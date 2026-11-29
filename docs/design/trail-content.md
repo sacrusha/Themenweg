@@ -83,13 +83,12 @@ walking order; the slug after it is only for people.
 | `gettingThere` | text | How to reach the start, in Markdown: a paragraph for each way of arriving, a link to the timetable. |
 | `arrivals` | list | The ways on to the trail and off it that the trail's material points visitors to, which the map marks: railway stations, bus stops, a lift, a car park (Arrival points, below). |
 | `links` | list | `{ "label": text, "url": "…" }`, shown in item 0. |
-| `stationFields` | list | The short facts every station card shows, in order: `{ "key": "…", "label": text }`. The keys are the trail's own (`location`, `subject`). They stand after the sign row, before the player and the text. A location that says where exactly the sign stands helps a visitor find it: a station's position on the map can be some metres off. |
+| `stationFields` | list | The short facts every station card shows, in order: `{ "key": "…", "label": text }`. The keys are the trail's own (`location`, `subject`). They stand after the line on what is left of the walk, before the player and the text. A location that says where exactly the sign stands helps a visitor find it: a station's position on the map can be some metres off. |
 | `images` | list | Photos for item 0, as for stations. |
 | `recordings` | list | Recordings for item 0, as for stations. |
 | `theme` | object | `accent` (markers, route) and `accentDark` (selection, buttons, the page's icon where the trail has no `mark`; must carry white text), as `"#rrggbb"`. |
-| `signLabel` | text | How the trail's signs name a station, with `{n}` for its number and Markdown bold (`"Nature trail **Post {n}**"`). Shown at the top of each station card (the sign row), so a visitor standing at a sign sees that the card belongs to the sign. |
-| `mark` | file name | The trail's own mark, a picture in the trail folder (a publisher's emblem, a trail's symbol): it stands where the engine otherwise draws its waymark for the trail, before the overview's title, on the overview's button in every station card's head, beside the brand name where there is room for both, and as the page's icon. It is shown whole at the height of a line, on the head's ground and on the button's in both schemes, with no text of its own: a picture that reads small, on both grounds, with nothing around it (a round emblem without the square it was printed on). |
-| `brandName` | text | The trail's name as its brand, on the overview's button in every station card's head, the same in every language. Without one, the button says "Übersicht" in the visitor's language. |
+| `mark` | file name | The trail's own mark, a picture in the trail folder (a publisher's emblem, a trail's symbol): it stands where the engine otherwise draws its waymark for the trail, before the overview's title, before the trail's name in the top bar, and as the page's icon. It is shown whole at the height of a line, on the head's ground and on the bar's in both schemes, with no text of its own: a picture that reads small, on both grounds, with nothing around it (a round emblem without the square it was printed on). |
+| `brandName` | text | The trail's name as its brand, in the top bar (docs/design/surface.md, The top bar), the same in every language. Without one, the bar shows the trail's title in the visitor's language. |
 | `cover` | image | One photo, as in `images`, at the top of item 0, edge to edge; also the picture of a shared link's preview, where the build knows the site's address (`npm run deploy`, the GitHub Pages workflow). |
 | `footer` | object | The end of item 0, who stands behind the trail: `logos`, a list of `{ "file": "logo.png", "alt": text, "url": "…" }` (`url` optional, the logo links there; a logo drawn for paper comes on its own opaque white ground, which a browser's own darkening dims but keeps, where a transparent one is lost on the darkened paper: docs/design/robustness.md), and `text`, a text in Markdown. Below it the engine adds its own one line. |
 | `map.basemaps` | list | The basemaps, first is the default; with more than one the map offers a choice (docs/design/surface.md, Controls). Each is `{ "label": text, "style": "<MapLibre style URL>" }` for vector tiles, or `{ "label": text, "tiles": ["…/{z}/{x}/{y}.jpeg"], "tileSize": 256, "maxzoom": 17, "attribution": "<HTML>" }` for raster tiles, where `"source": "<key>"` can stand for the attribution (Sources, below). `maxzoom` is the closest zoom whose tiles are drawn at their scale rather than enlarged from coarser ones (swisstopo's Landeskarte 17, though it serves enlargements to 19; its Luftbild 20): the map enlarges them itself beyond it, and the site opens no closer, since an enlarged map's labels and buildings blur on a phone. `"drawing": "<name>"` has the basemap draw the route as route.geojson's drawing of that name, where a leg has one (route.geojson, below): for a map that draws roads as symbols, not where and as wide as they are. Without any, the engine uses an OSM-based vector map. |
@@ -106,8 +105,7 @@ language's entry: `title`, `fields`, captions and alts, item 0's fields and
 `text.<lang>.md`, and optionally `audio.<lang>.mp3`. Nothing needs all of it:
 what a language lacks, the card shows in the source language. Texts that are
 the trail's own words stay in the source language by leaving the other
-entries out. A `signLabel` is what the signs print, so the card shows it
-as the sign does, in the source language, in every language; the same goes for the logos' names. The site's own words (buttons,
+entries out. A logo's name is its owner's and stays as it is in every language. The site's own words (buttons,
 hints) are `app/strings.ts`, in German, English and French; a language the
 engine has no strings for gets English. `npm run check` lists per language
 what is missing.
@@ -117,7 +115,7 @@ link or a sign's QR code can name a language); else the visitor's earlier
 choice; else the first of the browser's languages the trail has; else English
 if the trail has it, else the source language.
 
-**The toggle.** In every card's title row: the current code and a ∨
+**The toggle.** At the end of the top bar: the current code and a ∨
 ("DE ∨"); a tap opens the device's own picker with the languages by their
 own names ("Deutsch", "English", "Français") (docs/design/surface.md,
 Language). A choice is remembered. Changing language
@@ -151,11 +149,11 @@ the colour of titles and headings, `--ink`,
 paper, `--radius` for the sheet's corners; `--radius-control` for the
 buttons' corners, round ends unless a look has them squarer, and
 `--marker-round` for the stations' marks, on the map and in the card, from
-`1`, a disc, to `0`, a square; `--badge`, `--on-badge` for the disc before
+`1`, a disc, to `0`, a square; `--badge`, `--on-badge` for this station's disc in the head's strip and the disc before
 item 0's title where the trail has no mark; `--prev`, `--next`
 and their text colours `--on-prev`, `--on-next` for the previous and the
-next station, one colour each for the marker and the card's button, the
-previous station's also the overview's button;
+next station, one colour each for the marker and the button in the head's strip, the
+previous station's also the overview's button there;
 `--marker`, `--on-marker` for the other stations' markers and
 `--marker-edge` for every marker's edge but the selection's; `--arrival`,
 `--on-arrival` for the arrival points' ground and pictogram) and may restyle the
@@ -191,14 +189,14 @@ ground of its own where the theme sets the tokens anew on that part's
 class: what stands in the part is painted from them, and a value set there
 holds in both schemes, as a printed ground does. The head (`.card-head`) is
 such a part: `--paper` is its ground, `--heading` its title, `--ink` the
-language choice, `--muted` the overview's count and length, `--line` its
-borders, `--grip` the handle, `--wash` a hovered control, `--accent-text`
-the focus ring, `--badge` and `--on-badge` item 0's disc, which on a
-ground of `accentDark` is otherwise the ground's colour. The buttons in it
+legs' lengths in the strip, `--muted` their times and the overview's count and length, `--line` its
+borders, `--grip` the handle, `--accent-text`
+the strip's line and the focus ring, `--badge` and `--on-badge` this station's disc and item 0's, which on a
+ground of `accentDark` are otherwise the ground's colour. The buttons in it
 keep the colours of their roles (`--prev`, `--next`), which the map's
 markers share: the map reads its tokens on `:root`, so those are set
 there, and a token set on a part doesn't reach the map. The scroll marker
-brings its own patch of `--paper`, whatever ground it passes over.
+brings its own patch of `--paper`, whatever ground it passes over. The top bar (`.top-bar`) takes a look the same way; in it `.brand` is the trail's name with its mark, `.brand-name` the name.
 
 Two things a trail's look often meets. Colours that work at sign size can
 fail on a phone outdoors: a light print green carries white text at little
@@ -212,7 +210,7 @@ licence.
 | Field | | |
 |---|---|---|
 | `title` | required, text | The station's heading (the sign's title). |
-| `shortTitle` | text | The title in fewer words, for where room is short: the card's head (two lines beside the language choice, where a title too long for them is set a little smaller and then cut) and the lock screen while it plays. The title stays everywhere else (the station list, "Next", the page title, the spoken intro). A language without one shows its own title; `npm run check` lists titles over about 36 characters that have none. |
+| `shortTitle` | text | The title in fewer words, for where room is short: the card's head (two lines, where a title too long for them is set a little smaller and then cut) and the lock screen while it plays. The title stays everywhere else (the station list, "Next", the page title, the spoken intro). A language without one shows its own title; `npm run check` lists titles over about 45 characters that have none. |
 | `position` | required | `[longitude, latitude]`, WGS84 degrees, GeoJSON order: where the sign stands (Routing the legs over real paths, step 1). Stations that share a sign share its position; the map sets their markers side by side (docs/design/surface.md, Markers on one spot). |
 | `object` | object | What the station is about, where that isn't the spot the sign stands on: `{ "name": text, "geometry": … }` (Objects, below). |
 | `fields` | object | Values for the trail's `stationFields`, by key; each a text. Keys not declared there are an error. |
@@ -458,20 +456,9 @@ where its start is named; a walk from one place to another as the two,
 "Bahnhof – Seeufer", a station's number standing in for a place not
 named; nothing where neither is named and the walk isn't a loop.
 
-Where the walk begins or ends at a place of its own, before station 1 or
-after the last (an overview board by a car park, a railway station), the
-endpoint has a position as well, and the route (below) includes the way
-from the start to station 1 and from the last station to the end. The site
-then shows the whole walk: on the map the route from the start, which the
-waymark marks (a tap opens item 0); at item 0's end, with "Start bei 1",
-the way to it (docs/design/surface.md, Distances and times); at the last
-station, its time to the end, which is the way on. An end of its own has
-no mark on the map: the route ends there.
+Where the walk begins or ends at a place of its own, before station 1 or after the last (an overview board by a car park, a railway station), the endpoint has a position as well, and the route (below) includes the way from the start to station 1 and from the last station to the end. The site then shows the whole walk: on the map the route from the start, which the waymark marks (a tap opens item 0); at item 0's end, with "Start bei 1", the way to it; in the head's strip at station 1 the way from the start, and at the last station the way on to the end (docs/design/surface.md, Distances and times). An end of its own has no mark on the map: the route ends there.
 
-Each station gives the walking time to the end. On a walk back to its
-start it is named as the rest of the way, not as the time back to the
-start: "back" reads as the way just come, and at station 2 the time back
-to the start as the few minutes just walked.
+Each station's card says how many stations and how much walking time are left to the walk's end. On a walk back to its start that end is not named as the start: "back" reads as the way just come, and at station 2 the time back to the start as the few minutes just walked. The last station's way on is "weiter zum Start".
 
 The trail's length is the publisher's where `trail.json` states it
 (`length`), else derived from the route from start to end. A printed
@@ -596,7 +583,7 @@ so, `legspec.json`'s `under` adds the stretch (Routing the legs, below).
 
 Where every point carries a height (a third coordinate, metres), each leg
 also gets a walking time, and the trail its total: item 0 shows the
-total, each station the time from it to the walk's end, and "Next" at the card's end the leg's. A visitor who knows their pace against it
+total, each station the times of the legs into it and on, and the time left to the walk's end (docs/design/surface.md, Distances and times). A visitor who knows their pace against it
 scales it themselves, and one who joins mid-trail or walks the other way
 derives their own time from the total and the time left; the site offers
 the figures to derive from and adapts to no one. The pace is the Swiss

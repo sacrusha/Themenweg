@@ -6,13 +6,14 @@
 // "walk on" that also collapses the sheet).
 
 import type { Trail } from "./trail-types.ts";
-import { formatDistance, formatMinutes, type Strings } from "./strings.ts";
+import { formatDistance, type Strings } from "./strings.ts";
 import { pickAudio } from "./player.ts";
-import { languageRow, machineNote, textFor } from "./language.ts";
+import { machineNote, textFor } from "./language.ts";
 import { attr, esc } from "./html.ts";
 import type { BodyRenderer, Track } from "./content/context.ts";
 import { renderBody } from "./content/body.ts";
 import { dataCredits } from "./credits.ts";
+import { legFigures, renderWayRest, renderWayStrip, wayAt } from "./way.ts";
 
 export interface CardParts {
   /** The item's audio, for the shell's player (the card's views, the lock screen). */
@@ -28,7 +29,6 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
   const item = trail.items[n];
   const last = trail.items.length - 1;
   const next = n < last ? trail.items[n + 1] : undefined;
-  const prev = n > 0 ? trail.items[n - 1] : undefined;
 
   // The head is short of room: the short title where the language has one,
   // else that language's title; only a title missing in the language falls
@@ -39,13 +39,9 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
   const heading =
     n === 0
       ? `${mark ? `<span class="badge-mark" aria-hidden="true">${mark}</span>` : `<span class="badge" aria-hidden="true">${trailGlyph}</span>`}${esc(short)}`
-      : `<span class="sr">${s.station} </span>${n}. ${esc(short)}`;
+      : `<span class="sr">${s.station} ${n}${s.colon}</span>${esc(short)}`;
 
-  // The head's row: previous, the overview, next (docs/design/surface.md, Depth).
-  const brand = trail.brandName;
-  const overviewBtn = `<button class="go go-overview" data-go="0" aria-label="${attr(brand ? `${s.overview}: ${brand}` : s.overview)}">
-      <span class="go-overview-fit">${mark || trailGlyph}<span class="go-overview-name">${esc(brand ?? s.overview)}</span></span>
-    </button>`;
+  // The head's row for moving along the trail (docs/design/surface.md, Depth): on a station its way strip.
   let orient: string;
   if (n === 0) {
     const first = trail.items[1];
@@ -57,18 +53,7 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
         <span>${s.startAt} 1</span>${chevron}
       </button>`;
   } else {
-    // From station 1 the overview is the way back; the last station has no next.
-    const prevBtn = prev && n > 1
-      ? `<button class="go go-prev" data-go="${n - 1}" aria-label="${attr(`${s.prevTo} ${n - 1}: ${tx(prev.title)}`)}">
-          ${chevronLeft}<span>${n - 1}</span>
-        </button>`
-      : "";
-    const nextBtn = next
-      ? `<button class="go go-next" data-go="${n + 1}" aria-label="${attr(`${s.nextTo} ${n + 1}: ${tx(next.title)}`)}">
-          <span>${n + 1}</span>${chevron}
-        </button>`
-      : "";
-    orient = prevBtn + overviewBtn + nextBtn;
+    orient = renderWayStrip(trail, n, lang, s, tx, { glyph: trailGlyph, prev: chevronLeft, next: chevron });
   }
 
   const label = n === 0 ? tx(item.title) : `${n} · ${tx(item.title)}`;
@@ -78,11 +63,8 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
 
   const head = `
     <div class="grabber" aria-hidden="true">${__THEMENWEG_DEMO__ ? `<span class="demo-tag">${s.demo}</span>` : ""}</div>
-    <nav class="orient" aria-label="${attr(s.stations)}">${orient}</nav>
-    <div class="title-row">
-      <h1 class="title">${heading}</h1>
-      <div class="title-slot">${languageRow(trail, lang, s)}</div>
-    </div>`;
+    <nav class="orient${n > 0 ? " way-strip" : ""}" aria-label="${attr(s.stations)}">${orient}</nav>
+    <h1 class="title">${heading}</h1>`;
 
   // The station list is navigation, the shell's; the overview's body places it.
   const stations =
@@ -98,15 +80,16 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
           })
           .join("")}</ol>`
       : "";
-  const bodyHtml = body({ trail, item, lang, tx, s, track, machineNote: machineNote(trail, item, lang, s), stations });
+  const wayRest = n > 0 ? renderWayRest(trail, n, s, tx) : "";
+  const bodyHtml = body({ trail, item, lang, tx, s, track, machineNote: machineNote(trail, item, lang, s), stations, wayRest });
 
   let end = "";
   if (next) {
-    // The leg on, read where the visitor sets out on it (docs/design/surface.md, Distances and times).
-    const leg = trail.legs.find((l) => l.from === n);
-    const way = leg ? [formatDistance(leg.length, lang, s), leg.minutes !== undefined ? formatMinutes(leg.minutes, 1) : ""].filter(Boolean).join(" · ") : "";
+    // The leg on once more, where the visitor sets out on it after reading (docs/design/surface.md, Distances and times).
+    const leg = wayAt(trail, n).on;
+    const figures = leg ? legFigures(leg, lang, s).join(" · ") : "";
     end = `<button class="walk" data-go="${n + 1}" data-walk="1">
-      <span class="walk-label">${n === 0 ? `${s.startAt} 1` : s.next}${way ? ` · ${way}` : ""}</span>
+      <span class="walk-label">${n === 0 ? `${s.startAt} 1` : s.next}${figures ? ` · ${figures}` : ""}</span>
       <span class="walk-target"><span class="walk-n">${n + 1}</span> ${esc(tx(next.title))}</span>
       <span class="walk-arrow" aria-hidden="true">→</span>
     </button>`;
@@ -125,4 +108,4 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
 const chevron = `<svg class="chev" viewBox="5 2 7 12" aria-hidden="true"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const chevronLeft = `<svg class="chev" viewBox="4 2 7 12" aria-hidden="true"><path d="M10 3L5 8l5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 // A waymark: a path between three posts.
-const trailGlyph = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 19c3-1 4-5 8-6s5-5 8-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3.2"/><circle cx="4" cy="19" r="2.2" fill="currentColor"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/><circle cx="20" cy="5" r="2.2" fill="currentColor"/></svg>`;
+export const trailGlyph = `<svg viewBox="0 0 24 24" width="22" height="22"><path d="M4 19c3-1 4-5 8-6s5-5 8-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-dasharray="3 3.2"/><circle cx="4" cy="19" r="2.2" fill="currentColor"/><circle cx="12" cy="13" r="2.2" fill="currentColor"/><circle cx="20" cy="5" r="2.2" fill="currentColor"/></svg>`;

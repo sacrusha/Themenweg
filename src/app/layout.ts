@@ -14,7 +14,7 @@ const MAP_MIN_SHARE = 0.4;
 const MAP_MIN = 320;
 /** Where the divider starts, and returns to on double-click: this share of the width ... */
 const CARD_DEFAULT_SHARE = 0.34;
-/** ... and where the limits leave room, wide enough for the trail's name on the overview's button (style.css, .go-overview). */
+/** ... and where the limits leave room, at least this many pixels. */
 const CARD_DEFAULT_MIN = 360;
 
 export function cardLimits(width: number): { min: number; max: number } {

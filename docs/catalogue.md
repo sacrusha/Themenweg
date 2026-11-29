@@ -22,7 +22,7 @@ carries thinly.
   interpreter's reading, not yet reviewed by the user.
 - In the families table, "variant of" names the entry an offering is, with
   a child as the reader.
-- What a card can hold today (docs/design/trail-content.md): a sign label,
+- What a card can hold today (docs/design/trail-content.md):
   short facts per station (`stationFields`), the text in Markdown, photos
   with captions and credits, where the text places them or after it, one
   audio file per language;

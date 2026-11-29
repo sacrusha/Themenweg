@@ -18,7 +18,7 @@ The screen has two axes: along the trail, the selection; in depth, the sheet.
 
 ### Along the trail
 
-Item 0 is the trail itself (length, walking time, start, end, getting there); items 1..n are the stations in order. A tap on a marker, the head's previous and next, and the arrow keys all change the selection, and the map shows it (Camera). The selected station is highlighted, previous and next less strongly, and the leg to the next is emphasised. Markers carry the station numbers, which is how people match the signs on the ground to the map. The overview (item 0), where the whole trail is seen, is one tap from every card.
+Item 0 is the trail itself (length, walking time, start, end, getting there); items 1..n are the stations in order. A tap on a marker, the buttons at the ends of the head's strip (Depth), and the arrow keys all change the selection, and the map shows it (Camera). The selected station is highlighted, previous and next less strongly, and the leg to the next is emphasised. Markers carry the station numbers, which is how people match the signs on the ground to the map. The overview (item 0), where the whole trail is seen, is one tap away at every station: the trail's name in the top bar (The top bar).
 
 A start apart from station 1 is marked with the waymark, item 0's glyph, in a marker's disc. It is item 0's place: it takes item 0's look when item 0 is selected and the previous station's look on station 1, and a tap opens item 0, whose end gives the way from it. It lies under the stations' markers, since a loop's start is often a few metres from its first or last station, and at the opening zoom the larger waymark would hide both.
 
@@ -60,13 +60,15 @@ A thing is out of view when its centre is not on the visible map: past the scree
 
 In portrait the sheet lies over the map. It opens at the peek; scrolled up, it grows to full extent, leaving a strip of map, and then its content scrolls; scrolled down from the peek, it shrinks to its lowest position. Any position between is allowed.
 
-The card's head stays in view at every height: the handle, the row for moving along the trail, and the number and title with the language choice, the title last, above the text. The head is the sheet's grip: a drag on it beside its controls moves the sheet, with a mouse too. Its controls and the language choice share the trail's text setting, as controls each styled for its own job compete for attention.
+The card's head stays in view at every height: the handle, the row for moving along the trail, and the title, last, above the text. The head is the sheet's grip: a drag on it beside its controls moves the sheet, with a mouse too. What it shows is set in few combinations of face, size and weight: one of its own for a single kind of figure (the legs' lengths in bold) cost more attention than it told apart.
 
-The row holds previous, overview and next ("‹ 3", the trail's brand name or "Übersicht", "5 ›"). The overview stands in the middle on every station card, so it is where it was on the last card. It has the back button's colours, as a glyph alone in a pale colour looks disabled. Previous and next have the colours of their stations' markers, which sets the way on apart. On station 1 the overview takes the previous button's place and is the way back; the last station has no next. On item 0 the row holds the trail's size and "Start bei 1".
+On a station's card the row is the way strip (Distances and times): at its ends the buttons to the stop before and the stop after ("‹ 3", "5 ›"), in the colours of their stations' markers, which sets the way on apart, and between them this station's number. Where no stop lies before station 1 or after the last, the overview stands in the button's place, in the colours of the way back on either side: after the last station it is not the way on. On item 0 the row holds the trail's size and "Start bei 1".
 
-The number stands before the title ("4. Baumriesen"). The selection on the map is expected to tie the card to its marker, so the head doesn't repeat the marker's look. The head is where the number stays readable when the visitor's dot covers it on the map (Walking help). Item 0's title has the trail's mark before it, or the waymark in a disc.
+A station's title stands without its number: the number is in the strip above it, in a disc in the selected marker's colours, which ties the card to its marker and stays readable when the visitor's dot covers the marker's number on the map (Walking help). Item 0's title has the trail's mark before it, or the waymark in a disc.
 
-The peek is the sheet's default height. A line of text cut by the screen's edge shows that there is more (Situation), so the peek shows the head and the top half of the card's first line. Where the body marks a row for the peek (content/context.ts), such as a sign strip, that row is shown in full, a button in it clear of the browser's bottom bar, and the line after it is cut.
+Tried with the strip as a row of its own in the body, under a head with its own buttons and a numbered title and a line naming the sign, four rows repeated the same numbers and competed for attention in one place. So the strip is the head's row, and the trail's name and the language choice are in the top bar (The top bar).
+
+The peek is the sheet's default height. A line of text cut by the screen's edge shows that there is more (Situation), so the peek shows the head and the top half of the card's first line, on a station's card the line on what is left of the walk (Distances and times). Where the body marks a row for the peek (content/context.ts), that row is shown in full, a button in it clear of the browser's bottom bar, and the line after it is cut.
 
 Below the peek is the lowest position: the head and a strip of the card, the rest map. The sheet stays there while the visitor selects other stations and through a reload (State). Sheets also get lowered by accident, so the strip is the top of the first row cut by the screen's edge, with the scroll marker.
 
@@ -80,9 +82,21 @@ The sheet starts at the peek on arrival (first visit, link, QR code) and in port
 
 The site moves the sheet itself at one point: "Next: 8 Title →" at a card's end selects the next station and lowers the sheet to the peek, as the visitor is about to walk.
 
+### The top bar
+
+A bar at the top of the screen holds what belongs to the whole site and is used least on the walk: the trail's name with its mark, and the language choice (Language). In the card's head they stood among what the visitor uses at every station (Depth). At the top they are out of the thumb's reach and in view at every height of the sheet. The name is the button to the overview, as a site's name leads to its start page (Not known).
+
+In portrait the bar lies over the map's top edge: the attribution stands below it, and a card at full extent leaves its strip of map below the bar. Side by side it heads the card's column (Landscape and desktop). A trail's stylesheet gives the bar the publisher's look: a wordmark in the waymark's place, the name set as the signs set it.
+
 ### Distances and times
 
-A distance or time is shown where the visitor sets out on it: at the card's end, "Weiter · 340 m · 5 min" over the next station, and on item 0 the way to station 1 where the walk starts apart from it, read there and carried along like a signpost's time. While the visitor walks, the map shows the leg and their dot on it; a figure shown then would be for the leg after the card they opened, or for the whole of one they are partly through. A station's details give the time to the walk's end, at the last station the way on to the end (docs/design/trail-content.md, The walk's start and end).
+A station's card is open in two situations the site can't tell apart: the visitor stands at the station, or they have opened it and are walking there (docs/backlog.md, One and a half stations selected). The first needs the leg on, the second the leg into the station, so the head's strip gives both (Depth): on its line, between the button to the stop before, this station's number and the button to the stop after, stands each leg's length over its walking time, as in a line diagram. The layout stands in for words: testers read a time labelled "Gehzeit bis zum Ziel" among a station's details as the time to the next station. The lengths also hold for a visitor who walks the trail the other way. At station 1 the stop before is the walk's start where it lies apart, at the last station the stop after is the walk's end where a way leads on to it (docs/design/trail-content.md, The walk's start and end). A leg under 50 m has no time.
+
+The head is in view at every height of the sheet, so the figures are there while the visitor walks: after "Next" the leg they set out on is the one into the open card, and its length beside the leg on the map (Camera) lets them judge what is left from where their dot is.
+
+The first line of a station's body says what is left of the walk: the stations after this one, the walking time to the walk's end, and the end's name where the trail gives one ("Noch 6 Stationen · ca. 30 min bis Kurpark"). A station's card shows the trail's size nowhere else, and a visitor who arrives mid-trail from a sign's QR code has not seen item 0; beside a count of stations, the time isn't taken for the next leg's. The last station's line says that it is the last, and where the way on in the strip leads.
+
+"Next" at the card's end repeats the leg on, "Weiter · 340 m · 5 min" over the next station, where the visitor sets out after reading; item 0's carries the way to station 1 where the walk starts apart from it.
 
 ### Camera
 
@@ -98,7 +112,7 @@ The map eases from the old view to the new; a zoom-out, pan, zoom-in flight suit
 
 ### Listening
 
-Where an item has audio (docs/design/trail-content.md), its card has a player. Audio should be easy to discover for the visitors who need it (docs/backlog.md, Audio); the player stands directly above the text it reads. Where details, a sign strip or the machine-translation note come before the text, the player is below the peek, and a visitor who never finds out that the sheet scrolls misses it (Not known). Every reader passes it, so it is kept quiet: a play sign in a disc, the word "Vorlesen" (read aloud) and the length, with only the disc filled. Once started, the position and a slider replace the length in the same row. While it plays, the lock screen and headphones have play, pause and seek; in the card the player scrolls out of sight as the visitor reads on. Navigating to another card stops the audio, to avoid hearing one station while looking at another (Not known). A publisher's further recordings of a station are listed after its text (docs/design/trail-content.md, recordings), each a play button with its title and length.
+Where an item has audio (docs/design/trail-content.md), its card has a player. Audio should be easy to discover for the visitors who need it (docs/backlog.md, Audio); the player stands directly above the text it reads. On a station's card the line on what is left of the walk comes before it, and details and the machine-translation note where the card has them, so the player is below the peek, and a visitor who never finds out that the sheet scrolls misses it (Not known). Every reader passes it, so it is kept quiet: a play sign in a disc, the word "Vorlesen" (read aloud) and the length, with only the disc filled. Once started, the position and a slider replace the length in the same row. While it plays, the lock screen and headphones have play, pause and seek; in the card the player scrolls out of sight as the visitor reads on. Navigating to another card stops the audio, to avoid hearing one station while looking at another (Not known). A publisher's further recordings of a station are listed after its text (docs/design/trail-content.md, recordings), each a play button with its title and length.
 
 ### Controls
 
@@ -106,7 +120,7 @@ The map's buttons stand together at the right: the basemap choice above the loca
 
 ### Landscape and desktop
 
-The same DOM, the map beside the sheet with a draggable divider within limits; chosen by aspect ratio, not device. The card's column starts wide enough for the trail's name on the overview's button, where that leaves the map its minimum. On a phone turned sideways the head would take up to half the screen's height, so there it scrolls away with the card, and the map beside it still has the markers to select by.
+The same DOM, the map beside the sheet with a draggable divider within limits; chosen by aspect ratio, not device. The top bar heads the card's column, so the language choice stands by the text it changes and the map takes the full height: across the whole width the bar would cost the map a strip to carry a name at one end and the language at the other. On a phone turned sideways the head would take up to half the screen's height, so there it scrolls away with the card, and the map beside it still has the markers to select by. The bar stays above the card there and takes an eighth of the column's height.
 
 ### Walking help
 
@@ -125,7 +139,7 @@ The selected station is in the URL (`#7`), so a reload, a shared link or a QR co
 
 ### Language
 
-With more than one language, a compact choice in the title row: the current code and a ∨ ("DE ∨"), as government sites show it; a tap opens the device's own picker with the languages in their own names. It is a setting of the whole site and sits in every card's head, where the visitor's eye is. The site opens in the browser's language where the trail has it. Details and the machine-translation note: docs/design/trail-content.md, Languages.
+With more than one language, a compact choice at the end of the top bar (The top bar): the current code and a ∨ ("DE ∨"), as government sites show it; a tap opens the device's own picker with the languages in their own names. It is a setting of the whole site, so it stands with the trail's name, not in a card. The site opens in the browser's language where the trail has it. Details and the machine-translation note: docs/design/trail-content.md, Languages.
 
 ### Basemap
 
@@ -133,7 +147,7 @@ The trail's first basemap is the default (docs/design/trail-content.md, trail.js
 
 ### Attribution
 
-The map's attribution line stays visible over whatever map remains. It credits the basemap and the sources of what the trail draws (docs/design/trail-content.md, Sources).
+The map's attribution line stays visible over whatever map remains, below the top bar. It credits the basemap and the sources of what the trail draws (docs/design/trail-content.md, Sources).
 
 ## Not known
 
@@ -144,7 +158,7 @@ Questions that looking at a phone won't settle:
 - Whether a trail is signposted on the ground, which decides how much navigation the site carries between stations.
 - Whether audio should carry on, or continue with the next station's recording, when the visitor walks on.
 - Whether a station link (a QR code at its placard) should land at full extent: the visitor standing there wants the text. For the overview, the map may be the point.
-- Whether the language choice belongs with the map's buttons, which would give the title the head's full width; visitors may not look there for a setting of the text, and the choice doesn't change the map's own words.
+- Whether visitors look for the language at the top of the screen, away from the text it changes.
 - Whether the bounds are still needed now that the selection and the visitor have their edge buttons.
 - The divider's limits side by side per aspect ratio, almost certainly different for the map's side and the card's.
 
@@ -165,7 +179,7 @@ To see with visitors who have never used the site, on a trail:
 - Whether they find out that the sheet scrolls: whether the cut line, "Weiterlesen" and the bounce are noticed and enough; whether they tap the word, and whether one who only taps gets back down to the map. If that fails, the fallback is a visible button that opens and closes the sheet.
 - Whether those who need the card read aloud find the player above the text, below the peek; if they don't, a second play button in the head would reach them. Whether the disc reads as play to older visitors, and whether one who lowered the sheet while a recording plays finds where to pause it.
 - Whether one who lowered the sheet by accident reads the strip under the head as a card that goes on, and whether one who keeps it lowered minds that "Next" at a card's end brings it back to its peek.
-- Whether the overview's button, carrying the trail's brand name, reads as the way to the whole trail or as a heading.
+- Whether the trail's name in the top bar reads as the way to the overview: it looks like a heading, and between station 1 and the last station nothing else in the head leads there.
 - Whether the next station's button, its number and chevron in the next marker's colour, reads as the way on.
 - Whether visitors who listen and then go on by the head's "5 ›" miss the leg's length and time, which only the card's end gives; if so, a label on the leg on the map would reach them.
 - Whether the edge buttons are noticed and tapped after an accidental pan, and whether the selection's, which shows in the strip above a raised sheet whenever the station is under the card, helps a reader or distracts one.
