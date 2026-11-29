@@ -186,7 +186,7 @@ mountTopBar(topBar, trail, lang, s, () => select(0));
 
 // What is out of view, at the map's edge (docs/design/surface.md, Off screen):
 // the selection first, so the visitor's mark is the one that moves aside.
-const edges = tmap && new EdgeMarks(tmap.map, () => mapPadding(), () => [document.getElementById("map-tools"), document.getElementById("basemap-panel"), mapEl.querySelector(".maplibregl-ctrl-attrib")]);
+const edges = tmap && new EdgeMarks(tmap.map, () => mapPadding(), () => [document.getElementById("map-tools"), document.getElementById("basemap-panel")]);
 const selectionMark = tmap && edges?.add(
   {
     size: EDGE_SELECTION,

@@ -44,7 +44,7 @@ export class EdgeMarks {
   private sited = false;
   private timer = 0;
 
-  /** `avoid`: what sits over the map that a mark must not cover (the locate button, the attribution). */
+  /** `avoid`: what sits over the map that a mark must not cover (the map's buttons); the attribution is above the dock's top. */
   constructor(map: MLMap, visible: () => Padding, avoid: () => (Element | null)[]) {
     this.map = map;
     this.visible = visible;
