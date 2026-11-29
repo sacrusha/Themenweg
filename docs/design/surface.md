@@ -10,7 +10,7 @@ Item 0 is the trail itself with its overview, items 1..n are the stations in wal
 - A finger that brushes the map pans it, most often with older visitors.
 - The site can't tell the station a visitor reads about from the one they are heading for, and some visitors use only the map (docs/backlog.md, One and a half stations selected).
 - User feedback on an earlier head of the card: overwhelming and distracting. It had too many things vying for attention from one place, in four or more font settings and five colour combinations, six of them looking tappable.
-- Models that worked on this screen misjudged more than once how people read a map: that markers which overlap can't be told apart, that the visible half of a bus pictogram reads as a "5".
+- Models that worked on this screen misjudged more than once how people read a map. Most cases missed that people need little effort to infer a symbol from the part of it they see (markers and names that overlap were taken for unreadable). One missed that people read a similar symbol differently in a different context (the visible half of a bus pictogram was taken to read as a "5"). The maintainer's guess at the cause: the models applied the limits of their own image reading to people, who work from a continuous stream of images over time.
 
 ## The parts
 
