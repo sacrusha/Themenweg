@@ -1105,8 +1105,8 @@ a[href^="tel:"] {
 }
 
 /* The edge buttons (edge.ts), painted like the markers (on-map.ts): here
-   the button and its touch target. The layer lies over the markers, which
-   pass under a mark as the map moves. */
+   the button, its corners and its touch target. The layer lies over the
+   markers, which pass under a mark as the map moves. */
 .edge-marks {
   position: absolute;
   inset: 0;
@@ -1119,7 +1119,9 @@ a[href^="tel:"] {
   top: 0;
   padding: 0;
   border: 0;
-  border-radius: 999px;
+  /* The card's buttons' corners scaled from their 44px to its --height, as the map's buttons have them (walking.css, .tool); --corner-max is what on-map.ts (edgeButton) allows for what it holds. */
+  --corner: min(calc(var(--radius-control) * var(--height) / 44), var(--corner-max));
+  border-radius: var(--corner);
   background: none;
   pointer-events: auto;
 }
@@ -1127,7 +1129,7 @@ a[href^="tel:"] {
   content: "";
   position: absolute;
   inset: -6px;
-  border-radius: 999px;
+  border-radius: calc(var(--corner) + 6px);
 }
 .edge-mark canvas {
   position: absolute;

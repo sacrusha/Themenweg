@@ -413,24 +413,29 @@ export const EDGE_SELECTION: EdgeSize = { w: 62, h: 36 };
 export const EDGE_YOU: EdgeSize = { w: 50, h: 30 };
 
 /**
- * A white pill with an arrow toward the thing (deg, clockwise from up) at
+ * The white button, its corners the button element's (style.css,
+ * .edge-mark), with an arrow toward the thing (deg, clockwise from up) at
  * one end, on the side given; returns the middle of the other end, for the
- * thing itself.
+ * thing itself. `held`: the thing there where it may be squarer than a disc,
+ * half-size and roundness as disc() takes them; the corners get no rounder
+ * than its own plus the white around it, so that white stays even.
  */
-function pill(canvas: HTMLCanvasElement, size: EdgeSize, deg: number, arrowLeft: boolean): { ctx: CanvasRenderingContext2D; x: number; y: number } {
+function edgeButton(canvas: HTMLCanvasElement, size: EdgeSize, deg: number, arrowLeft: boolean, held?: { r: number; round: number }): { ctx: CanvasRenderingContext2D; x: number; y: number } {
   const pad = 8;
   const { w, h } = size;
-  const ctx = fit(canvas, w + 2 * pad, h + 2 * pad);
   const r = h / 2, y = pad + r;
+  const el = canvas.parentElement!;
+  el.style.setProperty("--height", String(h));
+  el.style.setProperty("--corner-max", `${held ? held.r * held.round + r - held.r : r}px`);
+  const corner = parseFloat(getComputedStyle(el).borderTopLeftRadius);
+  const ctx = fit(canvas, w + 2 * pad, h + 2 * pad);
   const dpr = devicePixelRatio || 1;
   ctx.save();
   ctx.shadowColor = "rgb(0 0 0 / 0.3)";
   ctx.shadowOffsetY = dpr;
   ctx.shadowBlur = 6 * dpr;
-  ctx.beginPath();
-  ctx.arc(pad + r, y, r, Math.PI / 2, (3 * Math.PI) / 2);
-  ctx.arc(pad + w - r, y, r, -Math.PI / 2, Math.PI / 2);
-  ctx.closePath();
+  // Where the theme's radius isn't a length (a percentage), round ends.
+  rounded(ctx, pad, pad, w, h, Number.isFinite(corner) ? Math.min(r, corner) : r);
   ctx.fillStyle = "#ffffff";
   ctx.fill();
   ctx.restore();
@@ -460,8 +465,9 @@ const WAYMARK = "M4 19c3-1 4-5 8-6s5-5 8-8";
 /** The selection out of view: the station's number on the selection's colour, or for the overview the waymark. */
 export function paintEdgeSelection(canvas: HTMLCanvasElement, n: number, deg: number, arrowLeft: boolean) {
   const css = getComputedStyle(root);
-  const { ctx, x, y } = pill(canvas, EDGE_SELECTION, deg, arrowLeft);
-  disc(ctx, x, y, 13, colour(css, "--accent-dark"), undefined, roundness(css));
+  const mark = { r: 13, round: roundness(css) };
+  const { ctx, x, y } = edgeButton(canvas, EDGE_SELECTION, deg, arrowLeft, mark);
+  disc(ctx, x, y, mark.r, colour(css, "--accent-dark"), undefined, mark.round);
   ctx.fillStyle = ctx.strokeStyle = "#ffffff";
   if (n) {
     ctx.font = `800 ${n > 9 ? 12 : 14}px ${css.getPropertyValue("--font-heading")}`;
@@ -484,7 +490,7 @@ export function paintEdgeSelection(canvas: HTMLCanvasElement, n: number, deg: nu
 
 /** The visitor out of view: their dot, grey as on the map once the fix is stale. */
 export function paintEdgeYou(canvas: HTMLCanvasElement, stale: boolean, deg: number, arrowLeft: boolean) {
-  const { ctx, x, y } = pill(canvas, EDGE_YOU, deg, arrowLeft);
+  const { ctx, x, y } = edgeButton(canvas, EDGE_YOU, deg, arrowLeft);
   disc(ctx, x, y, 7, colour(getComputedStyle(root), stale ? "--you-stale" : "--you"));
 }
 
