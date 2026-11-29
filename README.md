@@ -1,6 +1,6 @@
 # Themenweg
 
-A forkable website for a trail with stations along a route: an interpretive, nature, heritage, art or discovery trail. One screen serves planning at home, walking between stations with GPS, reading or listening at a station, and arriving mid-trail from a sign's QR code. The map is the spatial anchor and never leaves the screen.
+A forkable website for a trail with stations along a route: an interpretive, nature, heritage, art or discovery trail. One screen serves planning at home, walking between stations with GPS, reading or listening at a station, and arriving mid-trail from a sign's QR code.
 
 The engine is in `src/`; a trail is one folder under `trails/` with its stations, texts, photos, audio, route and look. The demo trail in `demo/` is built while `trails/` holds none.
 

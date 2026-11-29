@@ -2,30 +2,30 @@
 
 ## Purpose
 
-Another trail's owner can make the cards their own without touching the engine, so engine updates reach a fork without conflicts. Everything inside a card between its navigation is the trail's content; the engine also offers a framework that makes the common card easy, and a trail may use it or, later, bring its own.
+Another trail's owner can make the cards their own without touching the engine, so engine updates reach a fork without conflicts. What a card holds between its navigation is the trail's content; the engine offers a framework that makes the common card easy.
 
 ## Situation
 
-- A fork is a copy of the repository with its trail folder replaced (docs/backlog.md, version 6); its owner instructs an AI to change it, and takes engine updates by merging. A merge is clean as long as the fork changes only `trails/<id>/`.
-- Developer AIs integrate changes, which shifts what a framework must do: clear seams and stated contracts matter more than plugin machinery.
-- The one trail is a mock trail (docs/backlog.md, Situation); how forks want to depart from the default is not known yet.
+- A fork is a copy of the repository with its own trail folder; its owner instructs an AI to change it, and takes engine updates by merging. A merge is clean as long as the fork changes only `trails/<id>/`.
+- Forks have developer AIs on hand to integrate changes, which changes what a framework has to offer them.
+- Customisation was built to what the maintainer's own trails asked for (a look, a mark, pictures placed in the text); how other forks want to depart from the default is not known.
 - The wildlife idea (docs/backlog.md, Later) brings several sounds to one card.
 
 ## How the site meets it
 
 Three layers:
 
-- **Shell** (`src/app/`): the map, the sheet, the selection, the address and history, the bar at the top of the screen (the trail's name, the language choice), the card's head (the row for moving along the trail, which on a station is its way strip, and the title) and end ("Next", the credits of the trail's data, the engine's line), the settings, walking help, the engine's words, and the audio.
-- **Content framework** (`src/app/content/`): the blocks a card body is made of (machine-translation note, fields, player view, text, photos with credits; on the overview the cover, facts, links, publisher, footer), styled by a trail's `theme.css`.
+- **Shell** (`src/app/`): the map, the sheet, the selection, the top bar, the card's head and end, walking help and the audio.
+- **Content framework** (`src/app/content/`): the blocks a card's body is made of, styled by a trail's `theme.css`.
 - **Content** (`trails/<id>/`): the data and the look.
 
-The seam is `src/app/content/context.ts`: a body renderer gets the item and what the shell has prepared (the text accessor, the engine's words, the item's audio track, the machine-translation note, and what is navigation and so belongs to the shell, for the body to place: on the overview the station list, on a station the line on what is left of the walk) and returns the body. What the shell relies on in a body is stated there.
+The seam is `src/app/content/context.ts`: a body renderer gets the item and what the shell has prepared, and returns the body. What the shell relies on in a body is stated there.
 
-Audio belongs to the shell: one audio element for the page, stopped when the card changes unless the new card shows the same track, the lock screen named from the track's data. A body shows it through views (`.player[data-audio]`), any number, each naming its track; the framework's view is `content/player-view.ts`. So several sounds in one card share the one element and the lock screen.
+The shell plays the audio: one audio element for the page, which a body shows through any number of player views (`.player[data-audio]`), so several sounds in one card share the element and the lock screen.
 
 ## Not known
 
-- Whether a trail brings its own body renderer, and in what form: blocks declared in `station.json` (a fork's AI edits data) or a template in the trail folder composed from the framework's functions (more freedom, code in the trail). `renderCard` takes a renderer; nothing selects one from a trail yet. Decided when the mock trail or a fork needs it.
-- The build side: `src/build/trail.ts` reads and checks the shell's data (positions, route, extent, languages) and the framework's (texts, photos, audio) together, and rejects fields it doesn't know, so a custom body has nowhere to keep its own data yet.
+- Whether a trail brings its own body renderer, and in what form: blocks declared in `station.json` (a fork's AI edits data) or a template in the trail folder composed from the framework's functions (more freedom, code in the trail). `renderCard` takes a renderer; nothing selects one from a trail yet.
+- The build side: `src/build/trail.ts` reads and checks the shell's data and the framework's together and ignores fields it doesn't know, so a custom body has nowhere to keep its own data yet.
 - The card body's styles are still in `src/app/style.css` with the shell's; the player's are in `content/player.css`.
-- An embedding page may want to own the language choice: `?lang=` exists; hiding the card's choice does not.
+- An embedding page may want to own the language choice: `?lang=` exists; hiding the site's own choice does not.
