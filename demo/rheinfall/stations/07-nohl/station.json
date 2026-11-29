@@ -22,6 +22,17 @@
   },
   "images": [
     {
+      "file": "rheinau-1953.jpg",
+      "caption": {
+        "de": "Neuhausen und der Rhein flussabwärts gegen Rheinau, aus grosser Höhe. Werner Friedli, 3. September 1953",
+        "en": "Neuhausen and the Rhine downstream towards Rheinau, from high up. Werner Friedli, 3 September 1953",
+        "fr": "Neuhausen et le Rhin vers l'aval, en direction de Rheinau, vus de très haut. Werner Friedli, 3 septembre 1953"
+      },
+      "credit": "Werner Friedli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuhausen,_%C3%9Cbersicht,_Rheinau-LBS_H1-015733.tif"
+    },
+    {
       "file": "rheinau-1960.jpg",
       "caption": {
         "de": "Das Stauwehr des Kraftwerks Rheinau, 1960",
@@ -31,6 +42,28 @@
       "credit": "Historisches Bildarchiv der Bundeswasserstraßen, Wikimedia Commons",
       "license": "CC BY 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:Kraftwerk_Rheinau-Hochrhein,_Stauwehr_1960_HBdia01061.jpg"
+    },
+    {
+      "file": "lachs.jpg",
+      "caption": {
+        "de": "Der Lachs (*Salmo salar*). Kupferstich aus Marcus Elieser Blochs Naturgeschichte der Fische Deutschlands, 1782–1785",
+        "en": "The salmon (*Salmo salar*). Engraving from Marcus Elieser Bloch's natural history of the fishes of Germany, 1782–1785",
+        "fr": "Le saumon (*Salmo salar*). Gravure tirée de l'histoire naturelle des poissons d'Allemagne de Marcus Elieser Bloch, 1782-1785"
+      },
+      "credit": "Marcus Elieser Bloch, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Bloch_fish_engraving_Salmo_salar.jpg"
+    },
+    {
+      "file": "fische-2015.jpg",
+      "caption": {
+        "de": "Fische im Wasser unter dem Fall, 2015",
+        "en": "Fish in the water below the falls, 2015",
+        "fr": "Poissons dans l'eau au pied de la chute, 2015"
+      },
+      "credit": "Roland.h.bueb, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Rheinfall-fische-unterhalb-des-rheinfalls_.JPG"
     }
   ]
 }

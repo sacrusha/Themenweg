@@ -5,9 +5,14 @@
     "fr": "Le pont de la ligne du Rheinfall"
   },
   "position": [
-    8.6165,
-    47.6768
+    8.616500,
+    47.676737
   ],
+  "object": {
+    "name": {"de": "Eisenbahnbrücke", "en": "Railway bridge", "fr": "Pont ferroviaire"},
+    "source": "osm",
+    "geometry": {"type":"Polygon","coordinates":[[[8.615666,47.676666],[8.615662,47.676722],[8.615741,47.676723],[8.615741,47.676742],[8.618051,47.676739],[8.618049,47.676683],[8.618029,47.676684],[8.618028,47.676671],[8.615666,47.676666]]]}
+  },
   "fields": {
     "ort": {
       "de": "Fussweg auf der Eisenbahnbrücke",
@@ -21,6 +26,17 @@
     }
   },
   "images": [
+    {
+      "file": "bruecke-1856.jpg",
+      "caption": {
+        "de": "Die Rheinbrücke bei Laufen, Druckgrafik um 1856",
+        "en": "The Rhine bridge at Laufen, print of about 1856",
+        "fr": "Le pont sur le Rhin à Laufen, estampe vers 1856"
+      },
+      "credit": "Schweizerische Nationalbibliothek, Graphische Sammlung, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Grafiken_Orts-_und_Landschaftsansichten_-_GS-GRAF-ANSI-SH-92.tif"
+    },
     {
       "file": "autochrome-bruecke.jpg",
       "caption": {
@@ -44,15 +60,48 @@
       "page": "https://commons.wikimedia.org/wiki/File:Rheinbr%C3%BCcke_bei_Laufen_2022-09-24_01.jpg"
     },
     {
-      "file": "bruecke-1856.jpg",
+      "file": "bruecke-niedrigwasser.jpg",
       "caption": {
-        "de": "Die Rheinbrücke bei Laufen, Druckgrafik um 1856",
-        "en": "The Rhine bridge at Laufen, print of about 1856",
-        "fr": "Le pont sur le Rhin à Laufen, estampe vers 1856"
+        "de": "Die Brücke bei Niedrigwasser, September 2026",
+        "en": "The bridge at low water, September 2026",
+        "fr": "Le pont en basses eaux, septembre 2026"
       },
-      "credit": "Schweizerische Nationalbibliothek, Graphische Sammlung, Wikimedia Commons",
-      "license": "Public Domain",
-      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Grafiken_Orts-_und_Landschaftsansichten_-_GS-GRAF-ANSI-SH-92.tif"
+      "credit": "Hansueli Krapf, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2026-09-27-130621_Schweiz_Nohl_Laufen_429.0.jpg"
+    },
+    {
+      "file": "gehweg-1960.jpg",
+      "caption": {
+        "de": "Der Fussweg an der Brücke, August 1960. Rudolf Knobloch",
+        "en": "The footpath on the bridge, August 1960. Rudolf Knobloch",
+        "fr": "Le trottoir du pont, août 1960. Rudolf Knobloch"
+      },
+      "credit": "Rudolf Knobloch (Nachlass), Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Schaffhausen-01-Rudolf-Knobloch-1960.jpg"
+    },
+    {
+      "file": "blick-1960.jpg",
+      "caption": {
+        "de": "Blick von der Brücke auf die Kante des Falls, August 1960. Rudolf Knobloch",
+        "en": "The view from the bridge on to the edge of the falls, August 1960. Rudolf Knobloch",
+        "fr": "Vue du pont sur l'arête de la chute, août 1960. Rudolf Knobloch"
+      },
+      "credit": "Rudolf Knobloch (Nachlass), Wikimedia Commons",
+      "license": "CC0",
+      "page": "https://commons.wikimedia.org/wiki/File:Schaffhausen-02-Rudolf-Knobloch-1960.jpg"
+    },
+    {
+      "file": "s-bahn-2008.jpg",
+      "caption": {
+        "de": "Eine S-Bahn auf der Brücke, daneben Fussgänger, dahinter Schloss Laufen, 2008",
+        "en": "An S-Bahn train on the bridge, pedestrians beside it, Schloss Laufen behind, 2008",
+        "fr": "Un train du S-Bahn sur le pont, des piétons à côté, le château de Laufen à l'arrière, 2008"
+      },
+      "credit": "JoachimKohler-HB, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Eisenbahnbr%C3%BCcke_mit_S-Bahn_und_Schloss_Laufen.jpg"
     }
   ]
 }

@@ -31,6 +31,28 @@
   },
   "images": [
     {
+      "file": "autochrome-felsen.jpg",
+      "caption": {
+        "de": "Die zwei Felsen in der Mitte des Falls. Autochrome von Frédéric Gadmer, 1923",
+        "en": "The two rocks in the middle of the falls. Autochrome by Frédéric Gadmer, 1923",
+        "fr": "Les deux rochers au milieu de la chute. Autochrome de Frédéric Gadmer, 1923"
+      },
+      "credit": "Frédéric Gadmer; Musée départemental Albert-Kahn, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Les_deux_rochers_au_milieu_des_chutes_du_Rhin_-_A39965.jpg"
+    },
+    {
+      "file": "mittelfelsen-1913.jpg",
+      "caption": {
+        "de": "Die Felsen und die Strudellöcher bei Niedrigwasser. Leo Wehrli, 17. März 1913, koloriert von Margrit Wehrli-Frey",
+        "en": "The rocks and the potholes at low water. Leo Wehrli, 17 March 1913, coloured by Margrit Wehrli-Frey",
+        "fr": "Les rochers et les marmites d'érosion en basses eaux. Leo Wehrli, 17 mars 1913, colorié par Margrit Wehrli-Frey"
+      },
+      "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_-_Niederwasser,_Mittelfelsen_und_Strudell%C3%B6cher-Dia_247-02157.tif"
+    },
+    {
       "file": "photochrom-schiffchen.jpg",
       "caption": {
         "de": "Der Rheinfall mit Schloss Laufen und Ruderboot. Photochrom-Druck, um 1890–1900",
@@ -42,15 +64,26 @@
       "page": "https://commons.wikimedia.org/wiki/File:The_Rheinfall_mit_Schloss_Laufen,_Schiffchen-LCCN2001703209.jpg"
     },
     {
-      "file": "autochrome-felsen.jpg",
+      "file": "weidling-1942.jpg",
       "caption": {
-        "de": "Die zwei Felsen in der Mitte des Falls. Autochrome von Frédéric Gadmer, 1923",
-        "en": "The two rocks in the middle of the falls. Autochrome by Frédéric Gadmer, 1923",
-        "fr": "Les deux rochers au milieu de la chute. Autochrome de Frédéric Gadmer, 1923"
+        "de": "Rheinfahrt im Weidling vor dem Fall. Leo Wehrli, 5. September 1942, koloriert von Margrit Wehrli-Frey",
+        "en": "A Rhine trip in a Weidling before the falls. Leo Wehrli, 5 September 1942, coloured by Margrit Wehrli-Frey",
+        "fr": "Promenade sur le Rhin en Weidling devant la chute. Leo Wehrli, 5 septembre 1942, colorié par Margrit Wehrli-Frey"
       },
-      "credit": "Frédéric Gadmer; Musée départemental Albert-Kahn, Wikimedia Commons",
+      "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
-      "page": "https://commons.wikimedia.org/wiki/File:Les_deux_rochers_au_milieu_des_chutes_du_Rhin_-_A39965.jpg"
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_vom_Weidling_aus_(Rheinfahrt)-Dia_247-13486.tif"
+    },
+    {
+      "file": "boot-2015.jpg",
+      "caption": {
+        "de": "Ein Boot unter dem Fall, darüber Schloss Laufen, 2015",
+        "en": "A boat below the falls, Schloss Laufen above, 2015",
+        "fr": "Un bateau au pied de la chute, le château de Laufen au-dessus, 2015"
+      },
+      "credit": "Henk Monster, Wikimedia Commons",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Look_how_tiny_this_boat_is_that_brings_the_passengers_to_the_rock_formations_in_the_waterfall_of_Schaffhausen_-_panoramio.jpg"
     },
     {
       "file": "mittelfelsen.jpg",

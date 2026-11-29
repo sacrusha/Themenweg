@@ -15,9 +15,9 @@
       "fr": "Rheinfallquai (quai de la chute)"
     },
     "thema": {
-      "de": "Malerei",
-      "en": "Painting",
-      "fr": "Peinture"
+      "de": "Maler und Gäste",
+      "en": "Painters and guests",
+      "fr": "Peintres et hôtes"
     }
   },
   "images": [
@@ -33,6 +33,39 @@
       "page": "https://commons.wikimedia.org/wiki/File:Philip_James_de_Loutherbourg_-_The_Falls_of_the_Rhine_at_Schaffhausen.jpg"
     },
     {
+      "file": "schalch-1780.jpg",
+      "caption": {
+        "de": "Johann Jakob Schalch: Der Rheinfall vom Zürcher Ufer aus, um 1780",
+        "en": "Johann Jakob Schalch: The Rhine Falls from the Zurich bank, about 1780",
+        "fr": "Johann Jakob Schalch : La chute du Rhin vue de la rive zurichoise, vers 1780"
+      },
+      "credit": "Johann Jakob Schalch, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Johann_Jakob_Schalch_-_Der_Rheinfall_vom_Z%C3%BCrcher_Ufer_aus_(ca._1780).jpg"
+    },
+    {
+      "file": "turner-1806.jpg",
+      "caption": {
+        "de": "William Turner: Der Rheinfall bei Schaffhausen, Ölgemälde, um 1805/06",
+        "en": "William Turner: Fall of the Rhine at Schaffhausen, oil painting, about 1805–06",
+        "fr": "William Turner : La chute du Rhin à Schaffhouse, huile, vers 1805-1806"
+      },
+      "credit": "J. M. W. Turner; Museum of Fine Arts, Boston, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Joseph_Mallord_William_Turner_-_Fall_of_the_Rhine_at_Schaffhausen_-_13.2723_-_Museum_of_Fine_Arts.jpg"
+    },
+    {
+      "file": "turner-1841.jpg",
+      "caption": {
+        "de": "William Turner: Der Rheinfall bei Schaffhausen, Aquarell, um 1841",
+        "en": "William Turner: Rhine Falls of Schaffhausen, watercolour, about 1841",
+        "fr": "William Turner : La chute du Rhin à Schaffhouse, aquarelle, vers 1841"
+      },
+      "credit": "J. M. W. Turner; Princeton University Art Museum, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:1841,_Turner,_J.M.W.,_Rhine_Falls_of_Schaffhausen.jpg"
+    },
+    {
       "file": "ruskin.jpg",
       "caption": {
         "de": "John Ruskin: Der Fall von Schaffhausen, 1842",
@@ -44,6 +77,28 @@
       "page": "https://commons.wikimedia.org/wiki/File:Falls_of_Schaffhausen_Ruskin.jpg"
     },
     {
+      "file": "thoma-1876.jpg",
+      "caption": {
+        "de": "Hans Thoma: Rheinfall bei Schaffhausen, 1876",
+        "en": "Hans Thoma: The Rhine Falls at Schaffhausen, 1876",
+        "fr": "Hans Thoma : La chute du Rhin à Schaffhouse, 1876"
+      },
+      "credit": "Hans Thoma, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Hans_Thoma_-_Rheinfall_bei_Schaffhausen.jpg"
+    },
+    {
+      "file": "csontvary-1903.jpg",
+      "caption": {
+        "de": "Tivadar Csontváry Kosztka: Der Wasserfall von Schaffhausen, 1903",
+        "en": "Tivadar Csontváry Kosztka: Waterfall of Schaffhausen, 1903",
+        "fr": "Tivadar Csontváry Kosztka : La cascade de Schaffhouse, 1903"
+      },
+      "credit": "Tivadar Csontváry Kosztka; Foto: Szilas, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Waterfall_of_Schaffhausen,_1903.jpg"
+    },
+    {
       "file": "autochrome-quai.jpg",
       "caption": {
         "de": "Der Fall und das Schloss Laufen vom Rheinfallquai. Autochrome von Frédéric Gadmer, 1923",
@@ -53,6 +108,28 @@
       "credit": "Frédéric Gadmer; Musée départemental Albert-Kahn, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:Les_chutes_du_Rhin_et_le_ch%C3%A2teau_de_Laufen_vus_du_Rheinfallquai_-_A39955.jpg"
+    },
+    {
+      "file": "schweizerhof-1922.jpg",
+      "caption": {
+        "de": "Das Hotel Schweizerhof, nun Institut Rhenania, über dem Bahnviadukt. Walter Mittelholzer, 4. August 1922",
+        "en": "The Hotel Schweizerhof, by then the Rhenania school, above the railway viaduct. Walter Mittelholzer, 4 August 1922",
+        "fr": "L'hôtel Schweizerhof, devenu l'institut Rhenania, au-dessus du viaduc ferroviaire. Walter Mittelholzer, 4 août 1922"
+      },
+      "credit": "Walter Mittelholzer; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuhausen,_Hotel_Schweizerhof-Institut_Rhenania-Inlandfl%C3%BCge-LBS_MH03-0690.tif"
+    },
+    {
+      "file": "mondschein.jpg",
+      "caption": {
+        "de": "Der Fall bei Mondschein. Photochrom-Druck, um 1890–1900",
+        "en": "The falls by moonlight. Photochrom print, about 1890–1900",
+        "fr": "La chute au clair de lune. Tirage Photochrom, vers 1890-1900"
+      },
+      "credit": "Library of Congress, Photochrom Print Collection, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:The_Falls_of_the_Rhine,_by_moonlight,_Schaffhausen,_Switzerland-LCCN2001703214.jpg"
     }
   ]
 }

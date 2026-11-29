@@ -19,18 +19,18 @@ so another trail is a fork with its folder replaced.
 - Engine in `src/`, trails in `trails/<id>/`; `src/` never names a trail.
   The trail folder is the fork interface; its layout is documented in
   docs/design/trail-content.md.
-- The trail is a mock trail, `demo/rheinfall/`: ten stations around the
-  Rhine Falls, with no signs on the ground and no publisher but Themenweg
-  (its footer says so). Its texts' facts rest on sources better than
-  Wikipedia (HLS, federal and cantonal offices, Heim's 1931 geology of the
-  falls, Goethe's 1797 notes, the castle's own history); what none of them
-  carried was cut. Still resting on a single secondary or Commons source:
-  the 1887 protests, Münster's woodcut as the oldest view, the age of
-  about 15,000 years, eels passing the falls, the bridge's height and its
-  footpaths' date, and the pictures' dates; its pictures are from
-  Wikimedia Commons, credited per picture; its route is routed over OSM
+- The trail is a mock trail, `demo/rheinfall/`: ten stations around the Rhine Falls, with no signs on the ground; its publisher is Themenweg, as a sample trail by the maintainer's firm (its overview says so). With no publisher's printed material behind it, its look is taken from its own pictures (`theme.css`, `mark.svg`): the colours of the two Photochrom prints its overview shows, the falls by day for the light scheme and by Bengal light for the dark one, the head as the print's sky; a Clarendon, the kind of face of the prints' caption lines, for all text; a mark of the falls with the rock in their middle. Its cards are long texts under headings, with their pictures in groups placed where the text speaks of them; station 2 has a table, a question kept closed and, for the speech, a reading in each language.
+- The demo's texts rest on sources better than Wikipedia; what none of them carried was cut. The sources: HLS; federal and cantonal offices (the BAFU's gauging station 2288 for the discharge figures, Zürich's structure-plan report of November 2025 for the power station plan, the station's 4.4 MW and the ENHK's 20 per cent, Swissvotes for Rheinau and the 1954 vote); Heim's 1931 geology of the falls; Goethe's 1797 notes; the castle's own history; Feuerthalen's on the Bleulers; the legend of an 18th-century engraving for the toll house and the bailiff's six years. Resting on a single secondary or Commons source: the 1887 protests, Münster's woodcut as the oldest view, the age of about 15,000 years, eels passing the falls, the bridge's height and its footpaths' date, the pictures' dates and what Commons says they show. Resting on one teaching document (PHBern, "Luftbilder der Schweiz: Rheinfall", 2012) and what it reprints: Neher's purchase of 1809, the anode factory of 1894 and the works' dismantling in 1954, the milling right of the 11th century, the plans to blast the falls, Heim's words of 1932, Würtenberger's reading of 1871, the cave of 1921, the railway's cost, length and trains a day, and the hotels (a newspaper article of 2010 after Robert Pfaff's history of tourism at the falls). The photograph of the works at the falls stands undated: Commons gives about 1887, which its buildings don't look like.
+- The demo's pictures are from Wikimedia Commons, credited per picture; its route is routed over OSM
   paths and unchecked on the ground, and between stations 8 and 10 crosses
-  the castle's paid grounds, which the cards say.
+  the castle's paid grounds, which the cards say. The walk starts and ends
+  at station 1, at the footbridge's landing some 30 m from the S-Bahn stop Neuhausen Rheinfall, which the map marks as an arrival point. The stations stand
+  where a sign would, chosen on the aerial and OSM's paths. The objects
+  are OSM's shapes, except station 1's ironworks, gone: the main block
+  that swisstopo's 1880 map draws "Im Lauffe", without where today's mill
+  stands; which of the buildings there were the works, and that it was
+  dismantled in 1954, rest on one teaching document (PHBern, "Luftbilder
+  der Schweiz: Rheinfall", 2012).
 - Map: swisstopo, free, no key, attribution required, fair use (their
   example: 20,000 users a day). Raster WMTS in EPSG:3857 (pixelkarte-farbe,
   -grau, swissimage) is the classic look; vector styles (basemap,
@@ -202,8 +202,8 @@ deploys the site through the Pages workflow.
   trail without signs it marks the object. A station can give its object
   as a shape, a line or a point, which the map draws as the thing
   (docs/design/surface.md, Objects), and one that is gone as where it
-  stood. The demo has no gone thing, so the gone look has been seen only
-  on a test trail.
+  stood. The gone look has been seen only in headless browsers, a shape on
+  the demo's station 1.
 - Where route.geojson is one ordered line rather than one line per leg (a
   route not written by `route-trail.py`, or written before it wrote one per
   leg), `build/legs.ts` derives the legs from that line: its points are
@@ -216,14 +216,8 @@ deploys the site through the Pages workflow.
 - Whether the site counts use, without cookies: GitHub Pages gives no logs,
   so whether a station's audio is played, or anything a card offers is
   used, stays unknown without it.
-- CLAUDE.md's layout names `docs/brand/` and `docs/user-flow.md`, neither
-  of which exists. The user's file.
-- The Rheinfall trail lacks four pictures its stations were written
-  around, because Wikimedia Commons rate-limited the machine that built
-  it: Gyger's map of 1685 (station 3), Turner (station 4, whose text names
-  him), Bloch's salmon (station 7, which has one picture) and Herrliberger
-  (station 8). Titles and addresses: `.tmp/rheinfall-sources/img/meta.json`
-  on the machine the trail was built on.
+- The demo has no recordings: Wikimedia Commons holds no sound of the falls, only videos (a sound track could be cut from one under its licence), and LibriVox no reading of Mörike's "Am Rheinfall".
+- The demo's German speech has not been checked for sentences the multilingual voice reads in English (docs/design/trail-content.md, Making the speech): a heading is spoken as a sentence of its own, so the German headings carry German words beside a name or a word English shares, and no recognizer has run over the files.
 - README.md, the repository's public landing, does not link to the
   published site.
 - Code without a caller since the way from the visitor left the card's

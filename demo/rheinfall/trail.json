@@ -19,21 +19,25 @@
     "fr": "Dix stations sur un obstacle, une source d'énergie et une image"
   },
   "publisher": {
-    "de": "Themenweg, als Beispielweg",
-    "en": "Themenweg, as a sample trail",
-    "fr": "Themenweg, comme sentier d'exemple"
+    "de": "Themenweg, Beispielweg von Peter Bänziger Software Consulting",
+    "en": "Themenweg, sample trail by Peter Bänziger Software Consulting",
+    "fr": "Themenweg, sentier d'exemple de Peter Bänziger Software Consulting"
   },
   "gettingThere": {
-    "de": "Mit der S-Bahn bis Neuhausen Rheinfall, am Nordende der Eisenbahnbrücke; dort beginnt der Rundgang. Die Haltestelle Schloss Laufen am Rheinfall auf der anderen Seite liegt ebenfalls am Weg, zwischen Station 7 und 8.",
-    "en": "By S-Bahn to Neuhausen Rheinfall, at the northern end of the railway bridge, where the walk begins. The stop Schloss Laufen am Rheinfall on the other bank is also on the way, between stations 7 and 8.",
-    "fr": "En S-Bahn jusqu'à Neuhausen Rheinfall, à l'extrémité nord du pont ferroviaire, où commence le circuit. L'arrêt Schloss Laufen am Rheinfall, sur l'autre rive, se trouve aussi sur le parcours, entre les stations 7 et 8."
+    "de": "Mit der S-Bahn bis Neuhausen Rheinfall; an der Haltestelle beginnt und endet der Rundgang. Die Haltestelle Schloss Laufen am Rheinfall auf der anderen Seite liegt ebenfalls am Weg, zwischen Station 7 und 8.",
+    "en": "By S-Bahn to Neuhausen Rheinfall; the walk begins and ends at the stop. The stop Schloss Laufen am Rheinfall on the other bank is also on the way, between stations 7 and 8.",
+    "fr": "En S-Bahn jusqu'à Neuhausen Rheinfall ; le circuit commence et se termine à l'arrêt. L'arrêt Schloss Laufen am Rheinfall, sur l'autre rive, se trouve aussi sur le parcours, entre les stations 7 et 8."
   },
+  "start": {
+    "name": { "de": "Bahnhof Neuhausen Rheinfall", "en": "Neuhausen Rheinfall station", "fr": "Gare de Neuhausen Rheinfall" }
+  },
+  "end": "start",
   "arrivals": [
     {
       "kind": "train",
       "name": { "de": "Neuhausen Rheinfall" },
       "position": [8.616851, 47.679859],
-      "note": { "de": "S-Bahn. Hier beginnt der Rundgang.", "en": "S-Bahn. The walk begins here.", "fr": "S-Bahn. Le circuit commence ici." },
+      "note": { "de": "S-Bahn. Hier beginnt und endet der Rundgang.", "en": "S-Bahn. The walk begins and ends here.", "fr": "S-Bahn. Le circuit commence et se termine ici." },
       "source": "osm"
     },
     {
@@ -89,9 +93,10 @@
     }
   ],
   "theme": {
-    "accent": "#2A9D8F",
-    "accentDark": "#1B6B62"
+    "accent": "#D4476A",
+    "accentDark": "#1C5245"
   },
+  "mark": "mark.svg",
   "cover": {
     "file": "cover.jpg",
     "alt": {
@@ -121,6 +126,10 @@
     },
     "rate": {
       "de": "+8%"
+    },
+    "say": {
+      "15 000": "15000",
+      "160 000": "160000"
     }
   },
   "map": {

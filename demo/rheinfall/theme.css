@@ -1,0 +1,123 @@
+/* Rund um den Rheinfall: a look taken from the trail's own pictures, since
+   no publisher's printed material stands behind this sample. Its colours
+   are those of the two Photochrom prints the overview shows, the falls by
+   day (cover.jpg) and by Bengal light at night (bengalisches-licht.jpg):
+   the day print is the light scheme, the night print the dark one. The
+   colours the engine also needs are in trail.json "theme": a rose after
+   the Bengal light's, stronger than the print's so that the route holds on
+   the map, where a teal one sinks into the blue river; and a deep green
+   for the foliage, cooler than the print's olive, for what carries white
+   text. The trail's mark (mark.svg) is drawn in that green: the
+   falls with the rock in their middle. */
+
+/* Besley, a Clarendon (fonts/OFL-besley.txt): the kind of face the prints'
+   caption lines are set in ("1314. PH. Z. – RHEINFALL."). The files are
+   Fontsource's Latin subset, unchanged. */
+@font-face {
+  font-family: "Besley";
+  src: url("./fonts/besley-latin-wght-normal.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Besley";
+  src: url("./fonts/besley-latin-wght-italic.woff2") format("woff2");
+  font-weight: 400 900;
+  font-style: italic;
+  font-display: swap;
+}
+
+:root {
+  /* Sampled from the day print: its sky at the top edge and at the horizon. */
+  --rf-sky: #c8e2cc;
+  --rf-horizon: #f9ecbf;
+  /* The green of trail.json's accentDark, and a darker one for text. */
+  --rf-green: #1c5245;
+  --rf-green-deep: #12332b;
+  /* Sampled from the night print: its sky, the lit water's aqua, its moon. */
+  --rf-night: #31393c;
+  --rf-aqua: #a4cbbc;
+  --rf-moon: #fefad3;
+
+  --font: "Besley", Georgia, serif;
+  --ink: #1a2420;
+  --heading: var(--rf-green-deep);
+  --wash: #edf4ee;
+  --line: #d3dfd6;
+
+  /* On the map and on the head's buttons: the way on in the rose, with
+     white on it; the way back in the horizon's pale yellow. */
+  --on-next: #ffffff;
+  --prev: var(--rf-horizon);
+  --on-prev: var(--rf-green-deep);
+
+  /* The sheet's corners nearer the prints' square ones. */
+  --radius: 10px;
+}
+
+/* The head is the print's sky, the title standing in it: on the overview
+   the cover print's own sky goes on below it. */
+.card-head {
+  --paper: var(--rf-sky);
+  --heading: var(--rf-green-deep);
+  --ink: var(--rf-green-deep);
+  --muted: #35524a;
+  --line: rgb(18 51 43 / 0.22);
+  --grip: rgb(18 51 43 / 0.38);
+  --accent-text: var(--rf-green);
+  --badge: var(--rf-green);
+  --on-badge: #ffffff;
+}
+
+/* A Clarendon's bold is heavy enough a step below the engine's weight. */
+.title {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+.photo img {
+  border-radius: 2px;
+}
+
+/* The cover is a scan of the print on its white mount. Its upper and lower
+   edge the engine's crop already cuts off; here the picture is enlarged
+   until the mount at its sides is off the card too (the print begins 46 of
+   the scan's 1600 px from the left and ends 40 from the right), so the sky
+   meets the head, and dark paper shows no white strips. */
+.cover {
+  overflow: hidden;
+}
+.cover > img {
+  width: 106%;
+  max-width: none;
+  margin-left: -3.1%;
+}
+
+/* Dark: the night print. Its sky is the head, its moon the title, the aqua
+   of its lit water what is accent on the dark paper. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ink: #e6e9e4;
+    --heading: var(--rf-moon);
+    --muted: #a7b3ae;
+    --paper: #1b2123;
+    --wash: #262e31;
+    --line: #3a4447;
+    --grip: #6f7b7e;
+    --accent-text: var(--rf-aqua);
+    --glass: rgb(27 33 35 / 0.92);
+    --glass-thin: rgb(27 33 35 / 0.78);
+  }
+  .card-head {
+    --paper: var(--rf-night);
+    --heading: var(--rf-moon);
+    --ink: #f1f0e2;
+    --muted: #b9c4bf;
+    --line: rgb(255 255 255 / 0.16);
+    --grip: rgb(255 255 255 / 0.45);
+    --accent-text: var(--rf-aqua);
+    --badge: var(--rf-aqua);
+    --on-badge: var(--rf-green-deep);
+  }
+}

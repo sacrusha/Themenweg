@@ -5,9 +5,14 @@
     "fr": "Là où s'arrêtent les bateaux"
   },
   "position": [
-    8.61192,
-    47.678
+    8.611472,
+    47.678137
   ],
+  "object": {
+    "name": {"de": "Schlössli Wörth", "en": "Schlössli Wörth", "fr": "Schlössli Wörth"},
+    "source": "osm",
+    "geometry": {"type":"Polygon","coordinates":[[[8.611918,47.67786],[8.611907,47.67787],[8.611882,47.677899],[8.61188,47.677908],[8.611802,47.677993],[8.611775,47.678028],[8.61177,47.678036],[8.611862,47.678089],[8.61194,47.678133],[8.611972,47.678113],[8.611989,47.678122],[8.612037,47.678089],[8.612064,47.678032],[8.61203,47.677909],[8.611918,47.67786]]]}
+  },
   "fields": {
     "ort": {
       "de": "Schlössli Wörth",
@@ -31,6 +36,39 @@
       "credit": "Klaus Bärwinkel, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:2020_Blick_auf_Schl%C3%B6sschen_W%C3%B6rth.jpg"
+    },
+    {
+      "file": "zollhaus-kupferstich.jpg",
+      "caption": {
+        "de": "Der Rheinfall mit Schloss Laufen und, vorn, dem Schlössli Wörth als «Zoll-Hauß». Kupferstich nach Johann Melchior Füssli, verlegt von Martin Engelbrecht in Augsburg, 18. Jahrhundert",
+        "en": "The Rhine Falls with Schloss Laufen and, in front, the Schlössli Wörth as the \"toll house\". Copper engraving after Johann Melchior Füssli, published by Martin Engelbrecht in Augsburg, 18th century",
+        "fr": "La chute du Rhin avec le château de Laufen et, devant, le Schlössli Wörth en « maison du péage ». Gravure sur cuivre d'après Johann Melchior Füssli, éditée par Martin Engelbrecht à Augsbourg, XVIIIe siècle"
+      },
+      "credit": "Johann Melchior Füssli, Andreas Hoffer; Zentralbibliothek Zürich, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Zentralbibliothek_Z%C3%BCrich_-_Catarcta_Rheni_apud_Lauffen_..._-_991097723779705501.jpg"
+    },
+    {
+      "file": "troll-1790.jpg",
+      "caption": {
+        "de": "Der Rheinfall vom rechten Ufer, links das Schlössli Wörth. Druckgrafik nach Johann Heinrich Troll, 1790",
+        "en": "The Rhine Falls from the right bank, the Schlössli Wörth on the left. Print after Johann Heinrich Troll, 1790",
+        "fr": "La chute du Rhin vue de la rive droite, le Schlössli Wörth à gauche. Estampe d'après Johann Heinrich Troll, 1790"
+      },
+      "credit": "Johann Heinrich Troll u. a.; Schweizerische Nationalbibliothek, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Kff_283_-_39.tiff"
+    },
+    {
+      "file": "bilderuhr-1834.jpg",
+      "caption": {
+        "de": "Carl Ludwig Hofmeister: Bilderuhr mit dem Schlössli Wörth, Wien 1834",
+        "en": "Carl Ludwig Hofmeister: picture clock with the Schlössli Wörth, Vienna 1834",
+        "fr": "Carl Ludwig Hofmeister : tableau-horloge avec le Schlössli Wörth, Vienne 1834"
+      },
+      "credit": "Carl Ludwig Hofmeister, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Bilderuhr_Schloss_W%C3%B6rth_1834.jpg"
     },
     {
       "file": "photochrom-schloessli.jpg",

@@ -8,6 +8,11 @@
     8.61608,
     47.67878
   ],
+  "object": {
+    "name": {"de": "Kante des Falls", "en": "Edge of the falls", "fr": "Bord de la chute"},
+    "source": "osm",
+    "geometry": {"type":"MultiLineString","coordinates":[[[8.616074,47.678509],[8.616123,47.678442],[8.616195,47.678335],[8.616283,47.678272],[8.616199,47.67807],[8.616229,47.678023],[8.616345,47.677977],[8.616385,47.677917]],[[8.616533,47.677877],[8.616324,47.677824],[8.616116,47.677654],[8.616039,47.677376],[8.616114,47.677089],[8.615819,47.676844]]]}
+  },
   "fields": {
     "ort": {
       "de": "Rheinufer oberhalb des Falls",
@@ -15,9 +20,9 @@
       "fr": "Rive en amont de la chute"
     },
     "thema": {
-      "de": "Entstehung und Gestein",
-      "en": "Origins and rock",
-      "fr": "Formation et roche"
+      "de": "Entstehung, Gestein, Wasserstand",
+      "en": "Origins, rock, water level",
+      "fr": "Formation, roche, niveau d'eau"
     }
   },
   "images": [
@@ -44,6 +49,28 @@
       "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_-_Niederwasser,_%C3%9Cbersicht_vom_Schl%C3%B6sschen_W%C3%B6rth-Dia_247-02159.tif"
     },
     {
+      "file": "quer-1913.jpg",
+      "caption": {
+        "de": "Niedrigwasser: Blick quer über den Fall zu den Felsen, oben links Schloss Laufen. Leo Wehrli, 17. März 1913",
+        "en": "Low water: the view across the falls to the rocks, Schloss Laufen at top left. Leo Wehrli, 17 March 1913",
+        "fr": "Basses eaux : vue en travers de la chute vers les rochers, le château de Laufen en haut à gauche. Leo Wehrli, 17 mars 1913"
+      },
+      "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_-_Niederwasser,_quer_hin%C3%BCber-Dia_247-02155.tif"
+    },
+    {
+      "file": "canon-1913.jpg",
+      "caption": {
+        "de": "«Cañon» nannte Leo Wehrli diese Rinne im trockenen Fels. 17. März 1913",
+        "en": "Leo Wehrli called this channel in the dry rock a \"cañon\". 17 March 1913",
+        "fr": "Leo Wehrli appela « cañon » cette rigole dans la roche à sec. 17 mars 1913"
+      },
+      "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_-_Niederwasser-_Ca%C5%84on-Dia_247-02156.tif"
+    },
+    {
       "file": "niedrigwasser-2026.jpg",
       "caption": {
         "de": "Niedrigwasser des Rheins in Neuhausen, Herbst 2026",
@@ -53,6 +80,28 @@
       "credit": "Hansueli Krapf, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:2026-09-27-124919_Schweiz_Nohl_Laufen_434.0.jpg"
+    },
+    {
+      "file": "vereist-1940.jpg",
+      "caption": {
+        "de": "Der vereiste Fall vom Schlössli Wörth aus. Leo Wehrli, 2. Februar 1940",
+        "en": "The frozen falls from the Schlössli Wörth. Leo Wehrli, 2 February 1940",
+        "fr": "La chute prise par les glaces, vue du Schlössli Wörth. Leo Wehrli, 2 février 1940"
+      },
+      "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall,_vereist,_%C3%9Cbersicht_von_Schl%C3%B6ssli_W%C3%B6rth-Dia_247-12377.tif"
+    },
+    {
+      "file": "hochwasser-2013.jpg",
+      "caption": {
+        "de": "Hochwasser am 11. Juli 2013",
+        "en": "High water on 11 July 2013",
+        "fr": "Hautes eaux le 11 juillet 2013"
+      },
+      "credit": "Roland.h.bueb, Wikimedia Commons",
+      "license": "CC BY 3.0",
+      "page": "https://commons.wikimedia.org/wiki/File:Rheinfall-2013-07-11-hochwasser.JPG"
     }
   ]
 }

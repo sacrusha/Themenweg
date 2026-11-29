@@ -5,9 +5,16 @@
     "fr": "L'énergie de la chute"
   },
   "position": [
-    8.6168,
-    47.6796
+    8.616623,
+    47.679625
   ],
+  "object": {
+    "name": {"de": "Eisenwerk, später Aluminiumhütte", "en": "Ironworks, later aluminium smelter", "fr": "Forge, puis usine d'aluminium"},
+    "gone": {"de": "1954 abgebaut", "en": "dismantled in 1954", "fr": "démantelée en 1954"},
+    "nameSide": "above",
+    "source": "swisstopo",
+    "geometry": {"type":"Polygon","coordinates":[[[8.615529,47.679398],[8.615663,47.679333],[8.615792,47.679243],[8.615717,47.679116],[8.615609,47.67899],[8.615405,47.678979],[8.615287,47.679015],[8.61518,47.67908],[8.61518,47.679232],[8.615287,47.679268],[8.615395,47.679333],[8.615529,47.679398]]]}
+  },
   "fields": {
     "ort": {
       "de": "Neuhausen, beim Bahnhof Neuhausen Rheinfall",
@@ -33,15 +40,26 @@
       "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Rheinfall_vom_rechten_Ufer_mit_Fabriken,_Schl%C3%B6ssen_W%C3%B6rth_und_Schloss_Laufen_-_Collection_Gugelmann_-_GS-GUGE-BLEULER-1-2.tif"
     },
     {
-      "file": "aiag-1930.jpg",
+      "file": "sig-wagen.jpg",
       "caption": {
-        "de": "Das Aluminiumwalzwerk der AIAG in Neuhausen aus der Luft. Walter Mittelholzer, 1930",
-        "en": "The AIAG aluminium rolling mill in Neuhausen from the air. Walter Mittelholzer, 1930",
-        "fr": "Le laminoir d'aluminium de l'AIAG à Neuhausen vu d'avion. Walter Mittelholzer, 1930"
+        "de": "Personenwagen erster Klasse der Gotthardbahn aus der Neuhauser Waggonfabrik, um 1883",
+        "en": "First-class carriage of the Gotthard Railway from the Neuhausen wagon factory, about 1883",
+        "fr": "Voiture de première classe du chemin de fer du Gothard, sortie de la fabrique de wagons de Neuhausen, vers 1883"
+      },
+      "credit": "Schweizerische Industrie-Gesellschaft, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:GB_A_42_SIG.jpg"
+    },
+    {
+      "file": "sig-luftbild.jpg",
+      "caption": {
+        "de": "Die Werke der SIG am Rhein aus der Luft. Walter Mittelholzer, zwischen 1918 und 1937",
+        "en": "The SIG works on the Rhine from the air. Walter Mittelholzer, between 1918 and 1937",
+        "fr": "Les usines de la SIG au bord du Rhin, vues d'avion. Walter Mittelholzer, entre 1918 et 1937"
       },
       "credit": "Walter Mittelholzer; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
       "license": "Public Domain",
-      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuhausen,_Aluminiumwalzwerk_der_AIAG-Inlandfl%C3%BCge-LBS_MH03-0691.tif"
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuhausen,_Schweizerische_Industriegesellschaft_(SIG)-Inlandfl%C3%BCge-LBS_MH03-1814.tif"
     },
     {
       "file": "sig-areal.jpg",
@@ -53,6 +71,39 @@
       "credit": "Hauserphoton, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:SIG_Industrieareal._Neuhausen_am_Rheinfall.jpg"
+    },
+    {
+      "file": "werk-am-fall.jpg",
+      "caption": {
+        "de": "Das Aluminiumwerk der AIAG an der Laufengasse, unmittelbar am Fall. Undatierte Aufnahme",
+        "en": "The AIAG aluminium works on Laufengasse, right at the falls. Undated photograph",
+        "fr": "L'usine d'aluminium de l'AIAG à la Laufengasse, tout contre la chute. Photographie non datée"
+      },
+      "credit": "Unbekannter Fotograf; Schaffhausen Foto Archiv, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Aluminium_Industrie_Aktien_Gesellschaft_(AIAG),_erste_Aluminiumfabrik_in_Europa,_1887_gegruendet.jpg"
+    },
+    {
+      "file": "neuhausen-1905.jpg",
+      "caption": {
+        "de": "Neuhausen und der Rheinfall, 1905: zwischen Dorf und Fall die Fabriken, hinten die Eisenbahnbrücke. Aufnahme von Photoglob-Wehrli",
+        "en": "Neuhausen and the Rhine Falls, 1905: the factories between village and falls, the railway bridge behind. Photograph by Photoglob-Wehrli",
+        "fr": "Neuhausen et la chute du Rhin, 1905 : les fabriques entre le village et la chute, le pont ferroviaire à l'arrière. Photographie de Photoglob-Wehrli"
+      },
+      "credit": "Arthur Wehrli; Schweizerische Nationalbibliothek, Eidgenössisches Archiv für Denkmalpflege, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_Photoglob-Wehrli_EAD-WEHR-14454-B.tif"
+    },
+    {
+      "file": "aiag-1930.jpg",
+      "caption": {
+        "de": "Das Aluminiumwalzwerk der AIAG in Neuhausen aus der Luft. Walter Mittelholzer, 1930",
+        "en": "The AIAG aluminium rolling mill in Neuhausen from the air. Walter Mittelholzer, 1930",
+        "fr": "Le laminoir d'aluminium de l'AIAG à Neuhausen vu d'avion. Walter Mittelholzer, 1930"
+      },
+      "credit": "Walter Mittelholzer; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Neuhausen,_Aluminiumwalzwerk_der_AIAG-Inlandfl%C3%BCge-LBS_MH03-0691.tif"
     }
   ]
 }

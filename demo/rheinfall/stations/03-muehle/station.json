@@ -5,9 +5,15 @@
     "fr": "À qui appartient l'eau ?"
   },
   "position": [
-    8.6154,
-    47.6789
+    8.615557,
+    47.678783
   ],
+  "object": {
+    "name": {"de": "Alte Mühle und Kraftwerk", "en": "Old mill and power station", "fr": "Vieux moulin et centrale"},
+    "nameSide": "left",
+    "source": "osm",
+    "geometry": {"type":"MultiPolygon","coordinates":[[[[8.615326,47.678959],[8.615431,47.678942],[8.615443,47.678956],[8.615482,47.678946],[8.615502,47.678973],[8.615588,47.678947],[8.615463,47.678772],[8.615421,47.678786],[8.615393,47.678775],[8.615244,47.678833],[8.615249,47.678841],[8.615162,47.678876],[8.615244,47.678943],[8.6153,47.678924],[8.615326,47.678959]]],[[[8.615837,47.679162],[8.615961,47.679047],[8.615881,47.679008],[8.615811,47.678974],[8.615738,47.679041],[8.615687,47.679089],[8.61574,47.679115],[8.615837,47.679162]]]]}
+  },
   "fields": {
     "ort": {
       "de": "Alte Mühle und Rheinkraftwerk Neuhausen",
@@ -31,6 +37,17 @@
       "credit": "JoachimKohler-HB, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:Neuhausen_-_Wasserm%C3%BChle_am_Rheinfall.jpg"
+    },
+    {
+      "file": "loutherbourg-1797.jpg",
+      "caption": {
+        "de": "Der Rheinfall mit den Werken am rechten Ufer (links) und dem Schlössli Wörth, frei komponiert. Kolorierte Umrissradierung nach Philip James de Loutherbourg, 1797",
+        "en": "The Rhine Falls with the works on the right bank (left) and the Schlössli Wörth, freely composed. Coloured outline etching after Philip James de Loutherbourg, 1797",
+        "fr": "La chute du Rhin avec les usines de la rive droite (à gauche) et le Schlössli Wörth, composition libre. Eau-forte au trait coloriée d'après Philip James de Loutherbourg, 1797"
+      },
+      "credit": "Philip James de Loutherbourg; Schweizerische Nationalbibliothek, Sammlung Gugelmann, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Rheinfall_vom_rechten_Ufer_mit_Fabriken,_Schl%C3%B6sschen_W%C3%B6rth_und_Schloss_Laufen_(freie_Komposition)_-_Collection_Gugelmann_-_GS-GUGE-LOUTHERBOURG-A-1.tif"
     },
     {
       "file": "muehlrad.jpg",

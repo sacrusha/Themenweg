@@ -33,6 +33,28 @@
       "page": "https://commons.wikimedia.org/wiki/File:Rheinfall_von_Fischetz_aus.,_Schaffhausen,_Switzerland-LCCN2002714146.jpg"
     },
     {
+      "file": "brinckmann-1759.jpg",
+      "caption": {
+        "de": "Philipp Hieronymus Brinckmann: Der Rheinfall bei Schaffhausen mit Kurfürst Karl Theodor von der Pfalz und Gefolge, um 1759",
+        "en": "Philipp Hieronymus Brinckmann: The Rhine Falls at Schaffhausen with Elector Charles Theodore of the Palatinate and his retinue, about 1759",
+        "fr": "Philipp Hieronymus Brinckmann : La chute du Rhin à Schaffhouse avec l'électeur palatin Charles-Théodore et sa suite, vers 1759"
+      },
+      "credit": "Philipp Hieronymus Brinckmann; Bayerische Staatsgemäldesammlungen, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Philipp_Hieronymus_Brinckmann_-_Der_Rheinfall_bei_Schaffhausen_mit_Kurf%C3%BCrst_Karl_Theodor_von_der_Pfalz_und_Gefolge.jpg"
+    },
+    {
+      "file": "bleuler-fischetz.jpg",
+      "caption": {
+        "de": "«Vue de la chute de Rhin, prise de Fichetz». Lithografie aus dem Verlag von Louis Bleuler, zwischen 1807 und 1850",
+        "en": "\"Vue de la chute de Rhin, prise de Fichetz\" (view of the Rhine Falls, taken from the Fischetz). Lithograph published by Louis Bleuler, between 1807 and 1850",
+        "fr": "« Vue de la chute de Rhin, prise de Fichetz ». Lithographie éditée par Louis Bleuler, entre 1807 et 1850"
+      },
+      "credit": "Louis Bleuler (Verleger); Amsterdam Museum, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Vue_de_la_chute_de_Rhin,_prise_de_Fichetz,_objectnr_A_14491.tif"
+    },
+    {
       "file": "goethe-1779.jpg",
       "caption": {
         "de": "Johann Wolfgang von Goethe: Der Rheinfall, Zeichnung vom Dezember 1779",
@@ -55,6 +77,17 @@
       "page": "https://commons.wikimedia.org/wiki/File:Johann_Heinrich_W%C3%BCest_Rheinfall_1772.jpg"
     },
     {
+      "file": "kaenzeli-1905.jpg",
+      "caption": {
+        "de": "Der Fall vom Känzeli aus, 1905. Aufnahme von Photoglob-Wehrli",
+        "en": "The falls from the Känzeli, 1905. Photograph by Photoglob-Wehrli",
+        "fr": "La chute vue du Känzeli, 1905. Photographie de Photoglob-Wehrli"
+      },
+      "credit": "Harry Wehrli; Schweizerische Nationalbibliothek, Eidgenössisches Archiv für Denkmalpflege, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_Photoglob-Wehrli_EAD-WEHR-14443-B.tif"
+    },
+    {
       "file": "wehrli-1942.jpg",
       "caption": {
         "de": "Der Fall vom Känzeli unter dem Schloss. Leo Wehrli, 1942",
@@ -64,6 +97,17 @@
       "credit": "Leo Wehrli; ETH-Bibliothek Zürich, Bildarchiv, Wikimedia Commons",
       "license": "CC BY-SA 4.0",
       "page": "https://commons.wikimedia.org/wiki/File:ETH-BIB-Rheinfall_vom_Schloss_Laufen_(K%C3%A4nzeli)-Dia_247-13483.tif"
+    },
+    {
+      "file": "kaenzeli-2020.jpg",
+      "caption": {
+        "de": "Die Plattform am Fels unter dem Schloss, 2020",
+        "en": "The platform on the rock below the castle, 2020",
+        "fr": "La plateforme sur le rocher sous le château, 2020"
+      },
+      "credit": "Klaus Bärwinkel, Wikimedia Commons",
+      "license": "CC BY-SA 4.0",
+      "page": "https://commons.wikimedia.org/wiki/File:2020_Rheinfall_4.jpg"
     }
   ]
 }

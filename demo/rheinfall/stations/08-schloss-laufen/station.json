@@ -8,6 +8,11 @@
     8.61426,
     47.67658
   ],
+  "object": {
+    "name": {"de": "Schloss Laufen", "en": "Schloss Laufen", "fr": "Château de Laufen"},
+    "source": "osm",
+    "geometry": {"type":"Polygon","coordinates":[[[8.614851,47.676156],[8.614824,47.676151],[8.614803,47.676149],[8.614634,47.676138],[8.614572,47.676414],[8.614641,47.676528],[8.614576,47.676667],[8.614592,47.676671],[8.614589,47.676699],[8.614575,47.676725],[8.614535,47.676736],[8.614487,47.67675],[8.614522,47.676795],[8.614548,47.67689],[8.614529,47.676963],[8.614467,47.677076],[8.61441,47.677123],[8.614392,47.677137],[8.614332,47.677169],[8.614386,47.677213],[8.614531,47.677316],[8.614515,47.677334],[8.614549,47.677359],[8.61457,47.677351],[8.614574,47.677354],[8.614579,47.677364],[8.614586,47.67738],[8.614595,47.677384],[8.614593,47.677388],[8.614581,47.677388],[8.614558,47.677447],[8.614598,47.677458],[8.614647,47.677405],[8.614634,47.677399],[8.614639,47.677392],[8.614667,47.677393],[8.614729,47.677409],[8.614763,47.677401],[8.614817,47.677415],[8.61488,47.677406],[8.614917,47.677394],[8.614977,47.677366],[8.615013,47.677352],[8.615009,47.677343],[8.614994,47.677311],[8.615065,47.677282],[8.615087,47.67726],[8.615013,47.677056],[8.615075,47.676972],[8.615052,47.676964],[8.61519,47.676806],[8.61517,47.676803],[8.615262,47.676598],[8.615298,47.676502],[8.615315,47.676503],[8.615332,47.6765],[8.61538,47.676585],[8.615524,47.676593],[8.615567,47.676423],[8.615193,47.676251],[8.615018,47.676203],[8.614895,47.676167],[8.614851,47.676156]]]}
+  },
   "fields": {
     "ort": {
       "de": "Schloss Laufen",
@@ -33,6 +38,17 @@
       "page": "https://commons.wikimedia.org/wiki/File:Blick_vom_s%C3%BCdlichen_Aussichtspunkt_am_Rheinweg_zum_Schloss_Laufen.jpg"
     },
     {
+      "file": "gyger-1685.jpg",
+      "caption": {
+        "de": "«Lauffen»: oben das Schloss, unten der Turm des Schlössli Wörth. Hans Conrad Gyger, 1685",
+        "en": "\"Lauffen\": the castle above, the tower of the Schlössli Wörth below. Hans Conrad Gyger, 1685",
+        "fr": "« Lauffen » : en haut le château, en bas la tour du Schlössli Wörth. Hans Conrad Gyger, 1685"
+      },
+      "credit": "Hans Conrad Gyger; Zentralbibliothek Zürich, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Zentralbibliothek_Z%C3%BCrich_-_Lauffen_-_991026580509705501.jpg"
+    },
+    {
       "file": "merian-1642.jpg",
       "caption": {
         "de": "Der Rheinfall bei Laufen. Matthäus Merian, Topographia Helvetiae, 1642",
@@ -42,6 +58,61 @@
       "credit": "Matthäus Merian, Wikimedia Commons",
       "license": "Public Domain",
       "page": "https://commons.wikimedia.org/wiki/File:Merian_Rheinfall_Laufen_1642.jpg"
+    },
+    {
+      "file": "herrliberger.jpg",
+      "caption": {
+        "de": "David Herrliberger: Schloss Laufen mit dem Rheinfall, um 1750",
+        "en": "David Herrliberger: Schloss Laufen with the Rhine Falls, about 1750",
+        "fr": "David Herrliberger : Le château de Laufen et la chute du Rhin, vers 1750"
+      },
+      "credit": "David Herrliberger; Foto: Jürg Fausch, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:David_Herrliberger_Schloss_Laufen_mit_Rheinfall_c1750.jpg"
+    },
+    {
+      "file": "bleuler-1836.jpg",
+      "caption": {
+        "de": "Der Rheinfall vom linken Ufer, vorn das hölzerne Gerüst für die Besucher. Kolorierte Aquatinta nach Louis Bleuler, 1836",
+        "en": "The Rhine Falls from the left bank, with the wooden scaffold for visitors in front. Coloured aquatint after Louis Bleuler, 1836",
+        "fr": "La chute du Rhin vue de la rive gauche, avec au premier plan l'échafaudage de bois des visiteurs. Aquatinte coloriée d'après Louis Bleuler, 1836"
+      },
+      "credit": "Johann Ludwig Bleuler, Aegidius Federle, Friedrich Salathé; Schweizerische Nationalbibliothek, Sammlung Gugelmann, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Rheinfall_vom_linken_Ufer_aus_der_N%C3%A4he_-_Collection_Gugelmann_-_GS-GUGE-BLEULER-2b-40.tif"
+    },
+    {
+      "file": "bleuler-1838.jpg",
+      "caption": {
+        "de": "Johann Heinrich Bleuler der Jüngere: Der Rheinfall vom linken Ufer aus der Nähe, Gouache, 1838",
+        "en": "Johann Heinrich Bleuler the Younger: The Rhine Falls from the left bank, close up, gouache, 1838",
+        "fr": "Johann Heinrich Bleuler le Jeune : La chute du Rhin vue de près depuis la rive gauche, gouache, 1838"
+      },
+      "credit": "Johann Heinrich Bleuler d. J.; Schweizerische Nationalbibliothek, Sammlung Gugelmann, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:CH-NB_-_Rheinfall_vom_linken_Ufer_aus_der_N%C3%A4he_-_Collection_Gugelmann_-_GS-GUGE-BLEULER-1-3.tif"
+    },
+    {
+      "file": "nannette-bleuler.jpg",
+      "caption": {
+        "de": "Nannette Bleuler: Der Rheinfall im Mondlicht, vor 1851",
+        "en": "Nannette Bleuler: The Rhine Falls by moonlight, before 1851",
+        "fr": "Nannette Bleuler : La chute du Rhin au clair de lune, avant 1851"
+      },
+      "credit": "Nannette Bleuler; Foto: Jürg Fausch, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Nannette_Bleuler_Rheinfall_19Jh.jpg"
+    },
+    {
+      "file": "schlosshof.jpg",
+      "caption": {
+        "de": "Im Hof von Schloss Laufen, 2011",
+        "en": "In the courtyard of Schloss Laufen, 2011",
+        "fr": "Dans la cour du château de Laufen, 2011"
+      },
+      "credit": "Nikater, Wikimedia Commons",
+      "license": "Public Domain",
+      "page": "https://commons.wikimedia.org/wiki/File:Rheinfall-schloss_laufen07.jpg"
     }
   ]
 }
