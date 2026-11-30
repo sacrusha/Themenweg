@@ -257,7 +257,9 @@ button {
   border-radius: var(--radius) var(--radius) 0 0;
   box-shadow: 0 -1px 0 rgb(23 35 30 / 0.08), 0 -6px 24px rgb(23 35 30 / 0.16);
   touch-action: pan-y pinch-zoom;
-  padding-bottom: calc(24px + var(--safe-bottom));
+  /* The end takes what is left of the card (.card-end). */
+  display: flex;
+  flex-direction: column;
 }
 /* iOS starts no touch scroll in the sheet from the card (docs/design/robustness.md), but does from a scroll container in it, which hands a vertical swipe on to the sheet: the head, the body and the end are each one, a pixel wider than they are. The card can't be one, or the head and the scroll marker would stick to it instead of to the sheet. */
 @supports (-webkit-touch-callout: none) {
@@ -1064,8 +1066,10 @@ a[href^="tel:"] {
 
 /* --- card end: walk on ---------------------------------------------------------------- */
 
+/* Down to the card's bottom edge, over the blank paper below a short card's content too: on iOS a touch scrolls the sheet only from within the head, the body or the end (the rule after .card). */
 .card-end {
-  padding: 20px 16px 0;
+  flex-grow: 1;
+  padding: 20px 16px calc(24px + var(--safe-bottom));
 }
 .walk {
   display: grid;
