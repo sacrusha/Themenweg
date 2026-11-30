@@ -601,33 +601,72 @@ addEventListener("keydown", (e) => {
 }
 
 // --- the head: dragging it does what scrolling does (portrait, docs/design/surface.md, Depth)
-// Touch already scrolls the sheet natively; this gives a mouse the same grip.
+// The head moves the sheet itself, for touch as for a mouse (style.css gives
+// it touch-action: none). Left to native scrolling, a touch in the rows where
+// the head meets the map at full extent scrolled nothing and panned nothing
+// (Chrome, Samsung Internet): the scroller's clipped top edge lies beside the
+// map's touch-action: none, and the two hit tests round that edge differently.
 
 const headControls = "button, a, select, input, label";
-/** A mouse drag on the head just ended: the click it ends in is not a tap. */
+/** A drag on the head just ended: the click it ends in is not a tap. */
 let dragged = false;
+/** Travel past which a touch on the head is a drag, not a tap. */
+const SLOP = 8;
+/** How far a release carries the sheet on, per px/ms of its speed. */
+const FLING = 300;
 head.addEventListener("pointerdown", (e) => {
-  if (e.pointerType !== "mouse" || e.button !== 0 || !portrait()) return;
-  if ((e.target as Element).closest(headControls)) return;
-  e.preventDefault();
+  if (!e.isPrimary || e.button !== 0 || !portrait()) return;
+  const mouse = e.pointerType === "mouse";
+  // A mouse presses the head's controls; a finger drags from anywhere on the head, a tap still presses.
+  if (mouse && (e.target as Element).closest(headControls)) return;
+  if (mouse) e.preventDefault();
   const y0 = e.clientY, s0 = sheet.scrollTop;
   dragged = false;
-  head.setPointerCapture(e.pointerId);
-  surface.classList.add("dragging-sheet");
-  const move = (ev: PointerEvent) => {
-    if (Math.abs(ev.clientY - y0) > 4) dragged = true;
-    sheet.scrollTop = s0 - (ev.clientY - y0);
+  let held = false;
+  const hold = () => {
+    if (held) return;
+    held = true;
+    head.setPointerCapture(e.pointerId);
+    surface.classList.add("dragging-sheet");
   };
-  const up = () => {
+  if (mouse) hold();
+  /** The last 100 ms of the drag: the speed a release carries on. */
+  let track: { t: number; y: number }[] = [{ t: e.timeStamp, y: e.clientY }];
+  const move = (ev: PointerEvent) => {
+    if (Math.abs(ev.clientY - y0) > (mouse ? 4 : SLOP)) dragged = true;
+    if (!dragged && !mouse) return;
+    hold();
+    sheet.scrollTop = s0 - (ev.clientY - y0);
+    track.push({ t: ev.timeStamp, y: ev.clientY });
+    track = track.filter((p) => ev.timeStamp - p.t <= 100);
+  };
+  const up = (ev: PointerEvent) => {
     head.removeEventListener("pointermove", move);
     head.removeEventListener("pointerup", up);
     head.removeEventListener("pointercancel", up);
     surface.classList.remove("dragging-sheet");
+    if (!dragged || ev.type === "pointercancel" || ev.timeStamp - track[track.length - 1].t > 60) return;
+    const first = track[0], last = track[track.length - 1];
+    const v = last.t > first.t ? (last.y - first.y) / (last.t - first.t) : 0;
+    if (Math.abs(v) > 0.3) sheet.scrollBy({ top: -v * FLING, behavior: reduceMotion.matches ? "auto" : "smooth" });
   };
   head.addEventListener("pointermove", move);
   head.addEventListener("pointerup", up);
   head.addEventListener("pointercancel", up);
 });
+
+// A drag that began on one of the head's controls doesn't press it.
+head.addEventListener(
+  "click",
+  (e) => {
+    if (dragged && (e.target as Element).closest(headControls)) {
+      dragged = false;
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  },
+  true,
+);
 
 // A tap on the head beside its controls hops (docs/design/surface.md, Depth).
 head.addEventListener("click", (e) => {

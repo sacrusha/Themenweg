@@ -468,7 +468,13 @@ button {
   }
 }
 
-/* The handle: dragged, it moves the sheet as scrolling does (main.ts gives a mouse the grip). */
+/* The handle: dragged, it moves the sheet as scrolling does; main.ts moves
+   it, for touch too, so the browser's own panning stays off the head. */
+@media (max-aspect-ratio: 1/1) {
+  .card-head {
+    touch-action: none;
+  }
+}
 @media (pointer: fine) and (max-aspect-ratio: 1/1) {
   .card-head {
     cursor: grab;
