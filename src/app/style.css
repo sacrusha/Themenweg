@@ -328,7 +328,7 @@ button {
   opacity: 0;
   transition: opacity 0.2s;
 }
-/* A larger touch target than the word; an element, not a pseudo-element, since on iOS it is a scroll container with one of its own (the rule after .card). */
+/* A larger touch target than the word; an element, not a pseudo-element, since on iOS it is a scroll container whose overflow is a pseudo-element of its own (the rule after .card). */
 .more-hit {
   position: absolute;
   inset: -14px -12px 0 -12px;
