@@ -259,6 +259,36 @@ button {
   touch-action: pan-y pinch-zoom;
   padding-bottom: calc(24px + var(--safe-bottom));
 }
+/* iOS starts no touch scroll in the sheet from the card (docs/design/robustness.md), but does from a scroll container in it, which hands a vertical swipe on to the sheet: the head, the body and the end are each one, a pixel wider than they are. The card can't be one, or the head and the scroll marker would stick to it instead of to the sheet. */
+@supports (-webkit-touch-callout: none) {
+  .card-head,
+  .card-body,
+  .card-end {
+    overflow-x: scroll;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+  }
+  .card-body,
+  .card-end {
+    position: relative;
+  }
+  .card-head::-webkit-scrollbar,
+  .card-body::-webkit-scrollbar,
+  .card-end::-webkit-scrollbar {
+    display: none;
+  }
+  .card-head::after,
+  .card-body::after,
+  .card-end::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(100% + 1px);
+    height: 1px;
+    pointer-events: none;
+  }
+}
 
 .divider {
   display: none;

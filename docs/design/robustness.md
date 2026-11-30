@@ -17,6 +17,7 @@ The site keeps working for a visitor whose phone or browser lacks or refuses som
   - Mobile browsers discard tabs after screen-lock; the site saves where the visitor was when the page is hidden (docs/design/surface.md, State).
   - Mobile GPUs drop the WebGL context after time in the background. MapLibre restores it itself on `webglcontextrestored`.
   - iOS 15 has no Permissions API, so there location comes back only on a tap, not by itself after a reload.
+  - iOS starts no touch scroll in a scroll container whose own `pointer-events` is `none` from content in it at `auto` ([WebKit bug 183870](https://bugs.webkit.org/show_bug.cgi?id=183870), open since iOS 11). On an iPhone with iOS 27 the sheet didn't move under a finger at any height, while the map panned. Content that is itself a scroll container takes the touch and hands a vertical swipe on to the sheet, so on iOS the card's parts are made scroll containers (src/app/style.css). A swipe that starts on the card's bottom padding or on the scroll marker's word still doesn't scroll.
 
 ## How the site meets it
 
