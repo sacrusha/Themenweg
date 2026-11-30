@@ -261,11 +261,12 @@ button {
   display: flex;
   flex-direction: column;
 }
-/* iOS starts no touch scroll in the sheet from the card (docs/design/robustness.md), but does from a scroll container in it, which hands a vertical swipe on to the sheet: the head, the body and the end are each one, a pixel wider than they are. The card can't be one, or the head and the scroll marker would stick to it instead of to the sheet. */
+/* iOS starts no touch scroll in the sheet from the card (docs/design/robustness.md), but does from a scroll container in it, which hands a vertical swipe on to the sheet: the head, the body, the end and the scroll marker's touch target are each one, a pixel wider than they are. The card can't be one, or the head and the scroll marker would stick to it instead of to the sheet. */
 @supports (-webkit-touch-callout: none) {
   .card-head,
   .card-body,
-  .card-end {
+  .card-end,
+  .more-hit {
     overflow-x: scroll;
     overscroll-behavior-x: none;
     scrollbar-width: none;
@@ -276,12 +277,14 @@ button {
   }
   .card-head::-webkit-scrollbar,
   .card-body::-webkit-scrollbar,
-  .card-end::-webkit-scrollbar {
+  .card-end::-webkit-scrollbar,
+  .more-hit::-webkit-scrollbar {
     display: none;
   }
   .card-head::after,
   .card-body::after,
-  .card-end::after {
+  .card-end::after,
+  .more-hit::after {
     content: "";
     position: absolute;
     left: 0;
@@ -325,9 +328,8 @@ button {
   opacity: 0;
   transition: opacity 0.2s;
 }
-/* A larger touch target than the word. */
-.more > span::after {
-  content: "";
+/* A larger touch target than the word; an element, not a pseudo-element, since on iOS it is a scroll container with one of its own (the rule after .card). */
+.more-hit {
   position: absolute;
   inset: -14px -12px 0 -12px;
 }
@@ -1066,7 +1068,7 @@ a[href^="tel:"] {
 
 /* --- card end: walk on ---------------------------------------------------------------- */
 
-/* Down to the card's bottom edge, over the blank paper below a short card's content too: on iOS a touch scrolls the sheet only from within the head, the body or the end (the rule after .card). */
+/* Down to the card's bottom edge, over the blank paper below a short card's content too: on iOS a touch scrolls the sheet only from a scroll container in the card (the rule after .card). */
 .card-end {
   flex-grow: 1;
   padding: 20px 16px calc(24px + var(--safe-bottom));

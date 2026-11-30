@@ -107,9 +107,9 @@ sheet.setAttribute("aria-label", s.sheet);
 root.lang = lang;
 divider.setAttribute("aria-label", s.resize);
 
-// The last child is the scroll marker (docs/design/surface.md, Depth). On iOS a touch scrolls the sheet only from within the others (docs/design/robustness.md).
+// The last child is the scroll marker (docs/design/surface.md, Depth). On iOS a touch scrolls the sheet only from a scroll container in the card (docs/design/robustness.md).
 const moreChevron = `<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-card.innerHTML = `<header class="card-head"></header><div class="card-body"></div><footer class="card-end"></footer><div class="more" aria-hidden="true"><span>${s.more}${moreChevron}</span></div>`;
+card.innerHTML = `<header class="card-head"></header><div class="card-body"></div><footer class="card-end"></footer><div class="more" aria-hidden="true"><span>${s.more}${moreChevron}<span class="more-hit"></span></span></div>`;
 const head = card.querySelector<HTMLElement>(".card-head")!;
 const body = card.querySelector<HTMLElement>(".card-body")!;
 const end = card.querySelector<HTMLElement>(".card-end")!;
