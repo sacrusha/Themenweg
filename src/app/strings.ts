@@ -45,6 +45,7 @@ const strings = {
     photos: "Bilder",
     photoBack: "Zurück zum Text",
     madeWith: "Gebaut mit",
+    madeWithUrl: "https://graculus.ch/de/themenwege.html",
     data: "Daten",
     colon: ": ",
     semicolon: "; ",
@@ -121,6 +122,7 @@ const strings = {
     photos: "Photos",
     photoBack: "Back to the text",
     madeWith: "Built with",
+    madeWithUrl: "https://graculus.ch/en/themenwege.html",
     data: "Data",
     colon: ": ",
     semicolon: "; ",
@@ -197,6 +199,8 @@ const strings = {
     photos: "Photos",
     photoBack: "Retour au texte",
     madeWith: "Réalisé avec",
+    /** graculus.ch has no French page. */
+    madeWithUrl: "https://graculus.ch/en/themenwege.html",
     data: "Données",
     /** French sets a colon off by a space on either side, a semicolon by a narrow one before it. */
     colon: "\u00a0: ",
