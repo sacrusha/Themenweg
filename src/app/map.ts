@@ -594,7 +594,7 @@ export class TrailMap {
       sources: {
         basemap: { type: "raster", tiles: b.tiles!, tileSize: b.tileSize ?? 256, maxzoom: b.maxzoom ?? 19, attribution },
       },
-      layers: [{ id: "basemap", type: "raster", source: "basemap" }],
+      layers: [{ id: "basemap", type: "raster", source: "basemap", ...(b.paint && { paint: b.paint }) }],
     };
   }
 

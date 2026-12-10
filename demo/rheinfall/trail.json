@@ -93,7 +93,7 @@
     }
   ],
   "theme": {
-    "accent": "#D4476A",
+    "accent": "#D23F63",
     "accentDark": "#1C5245"
   },
   "mark": "mark.svg",
@@ -145,7 +145,8 @@
         ],
         "tileSize": 256,
         "maxzoom": 17,
-        "source": "swisstopo"
+        "source": "swisstopo",
+        "paint": { "raster-saturation": -0.3, "raster-brightness-min": 0.35 }
       },
       {
         "label": {
@@ -171,7 +172,8 @@
         ],
         "tileSize": 256,
         "maxzoom": 18,
-        "source": "swisstopo"
+        "source": "swisstopo",
+        "paint": { "raster-saturation": -0.3, "raster-brightness-min": 0.2 }
       }
     ]
   },

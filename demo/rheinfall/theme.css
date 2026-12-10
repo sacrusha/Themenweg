@@ -5,10 +5,11 @@
    the day print is the light scheme, the night print the dark one. The
    colours the engine also needs are in trail.json "theme": a rose after
    the Bengal light's, stronger than the print's so that the route holds on
-   the map, where a teal one sinks into the blue river; and a deep green
-   for the foliage, cooler than the print's olive, for what carries white
-   text. The trail's mark (mark.svg) is drawn in that green: the
-   falls with the rock in their middle. */
+   the map, where a teal one sinks into the blue river, and just dark
+   enough for the white on the next station's marker and button (4.5:1);
+   and a deep green for the foliage, cooler than the print's olive, for
+   what carries white text. The trail's mark (mark.svg) is drawn in that
+   green: the falls with the rock in their middle. */
 
 /* Besley, a Clarendon (fonts/OFL-besley.txt): the kind of face the prints'
    caption lines are set in ("1314. PH. Z. – RHEINFALL."). The files are
@@ -68,6 +69,14 @@
   --accent-text: var(--rf-green);
   --badge: var(--rf-green);
   --on-badge: #ffffff;
+}
+
+/* Besley's tabular zero has no weight axis: in a bold "10" it stood at
+   regular weight beside the bold one. The numbers in discs take the
+   proportional figures, whose zero is drawn at every weight. */
+.badge,
+.way-here {
+  font-variant-numeric: normal;
 }
 
 /* A Clarendon's bold is heavy enough a step below the engine's weight. */

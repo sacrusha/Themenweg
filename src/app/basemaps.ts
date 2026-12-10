@@ -2,8 +2,9 @@
 // layers symbol among the map's buttons, opening the basemaps as pictures of
 // the trail's ground in each, their names beneath. Each is there when the
 // panel opens: once the trail's map has settled, a raster basemap's tile is
-// fetched, and a vector one's picture is drawn by a map of its own and kept
-// in the browser, so a later visit draws it no more.
+// fetched, and a vector one's picture, or a raster one's that sets its own
+// paint, is drawn by a map of its own and kept in the browser, so a later
+// visit draws it no more.
 
 import { Map as MLMap } from "maplibre-gl";
 import type { TrailMap } from "./map.ts";
@@ -134,10 +135,10 @@ export class BasemapChoice {
     this.drawing = false;
   }
 
-  /** A raster basemap's tile around `at`, as the picture's background, at the pictures' scale. */
+  /** A raster basemap's tile around `at`, as the picture's background, at the pictures' scale; none where the basemap's paint would differ from the tile. */
   private tile(i: number): { url: string; css: Partial<CSSStyleDeclaration> } | undefined {
     const b = this.tm.basemapAt(i);
-    if (!b.tiles?.length) return;
+    if (!b.tiles?.length || b.paint) return;
     // The map's zoom is a 512-pixel world's; a tile two closer, at half its 256 pixels, is that scale and sharp on a phone's screen.
     const z = Math.min(PICTURE_ZOOM + 2, b.maxzoom ?? 19);
     const size = 512 * 2 ** (PICTURE_ZOOM - z);

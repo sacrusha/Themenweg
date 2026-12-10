@@ -49,6 +49,16 @@ marked.use({ hooks: { preprocess: keepUnits } });
 /** The kinds of arrival point the map has a mark for (on-map.ts). */
 const ARRIVAL_KINDS: ArrivalKind[] = ["train", "bus", "lift", "parking"];
 
+/** MapLibre's raster paint properties a raster basemap can set, with the range MapLibre takes. */
+const RASTER_PAINT: Record<string, [number, number]> = {
+  "raster-opacity": [0, 1],
+  "raster-brightness-min": [0, 1],
+  "raster-brightness-max": [0, 1],
+  "raster-saturation": [-1, 1],
+  "raster-contrast": [-1, 1],
+  "raster-hue-rotate": [-360, 360],
+};
+
 /** The sides an object's name can stand on (app/map.ts, SIDES). */
 const NAME_SIDES: NameSide[] = ["below", "above", "right", "left", "below-right", "below-left", "above-right", "above-left"];
 
@@ -66,7 +76,7 @@ const KNOWN = {
   object: ["name", "nameSide", "geometry", "gone", "source"],
   stationField: ["key", "label"],
   link: ["label", "url"],
-  basemap: ["label", "style", "tiles", "tileSize", "maxzoom", "attribution", "source", "drawing"],
+  basemap: ["label", "style", "tiles", "tileSize", "maxzoom", "attribution", "source", "drawing", "paint"],
   image: ["file", "caption", "alt", "credit", "license", "page"],
   logo: ["file", "alt", "url"],
 };
@@ -177,6 +187,15 @@ export function loadTrail(dir: string): SourceTrail {
     if (b?.tiles && !b?.attribution && !b?.source) fail(where, `raster tiles need an "attribution" or a "source"`);
     sourceOf(b?.source, "basemap", `${where}.source`);
     if (b?.drawing !== undefined && (typeof b.drawing !== "string" || !b.drawing)) fail(`${where}.drawing`, `expected the name of a drawing in route.geojson`);
+    if (b?.paint !== undefined) {
+      if (!b?.tiles || typeof b.paint !== "object" || Array.isArray(b.paint)) fail(`${where}.paint`, `expected an object of MapLibre raster paint properties, for raster tiles`);
+      else
+        for (const [k, v] of Object.entries(b.paint)) {
+          const range = RASTER_PAINT[k];
+          if (!range) fail(`${where}.paint.${k}`, `expected one of ${Object.keys(RASTER_PAINT).join(", ")}`);
+          else if (typeof v !== "number" || v < range[0] || v > range[1]) fail(`${where}.paint.${k}`, `expected a number from ${range[0]} to ${range[1]}`);
+        }
+    }
     return { ...b, label: loc(b?.label, `${where}.label`, true) };
   });
 

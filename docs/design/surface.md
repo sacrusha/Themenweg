@@ -109,7 +109,7 @@ The choice is compact, the current code and a ∨, as Swiss government sites sho
 
 ### Basemap
 
-Which basemap opens is the trail's choice (docs/design/trail-content.md, trail.json). A national map such as swisstopo's Landeskarte says "this is ours, not Google", which a local audience appreciates, older visitors especially. A light map such as swisstopo's light basemap gives the route and the markers more contrast and marks bus and railway stations.
+Which basemap opens is the trail's choice (docs/design/trail-content.md, trail.json). A national map such as swisstopo's Landeskarte says "this is ours, not Google", which a local audience appreciates, older visitors especially. A light map such as swisstopo's light basemap gives the route and the markers more contrast and marks bus and railway stations. The Landeskarte in full colour competes with what the trail draws on it: its red roads, violet boundaries and red names have the colours of a route in a warm accent, its white roads those of the route's white edge. Lighter and less saturated (a raster basemap's `paint`, docs/design/trail-content.md, trail.json) it is still recognisably the Landeskarte, and the route and the stations stand out; the demo's Landeskarte is toned so.
 
 ## Not known
 

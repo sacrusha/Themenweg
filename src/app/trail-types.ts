@@ -20,6 +20,8 @@ export interface Basemap {
   source?: string;
   /** The route's drawing this basemap shows where a leg has one (Trail.drawings), for a map whose roads aren't where or as wide as on the ground. */
   drawing?: string;
+  /** MapLibre raster paint properties for a raster basemap's layer, such as a lighter, less saturated map under the trail. */
+  paint?: Record<string, number>;
 }
 
 /** Legs as a basemap draws them (Basemap.drawing; docs/design/trail-content.md, route.geojson). */
