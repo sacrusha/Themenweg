@@ -16,7 +16,7 @@ const PICTURE_ZOOM = 13;
 /** CSS pixels, square; style.css draws them at this size. */
 const PICTURE = 64;
 /**
- * A vector picture is drawn twice the size, a zoom closer, and shown halved:
+ * A picture a map draws is drawn twice the size, a zoom closer, and shown halved:
  * its labels at half size, as on a raster picture's tile, and drawn from the
  * tiles the trail's map has already fetched where it opens at that zoom.
  */
@@ -109,7 +109,7 @@ export class BasemapChoice {
   }
 
   private drawing = false;
-  /** Each basemap's picture; vector ones one map at a time, as a phone allows few WebGL contexts. A failed one is tried again at the next opening. */
+  /** Each basemap's picture; those a map draws one at a time, as a phone allows few WebGL contexts. A failed one is tried again at the next opening. */
   private async draw() {
     if (this.drawing) return;
     this.drawing = true;

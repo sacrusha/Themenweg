@@ -188,7 +188,8 @@ export function loadTrail(dir: string): SourceTrail {
     sourceOf(b?.source, "basemap", `${where}.source`);
     if (b?.drawing !== undefined && (typeof b.drawing !== "string" || !b.drawing)) fail(`${where}.drawing`, `expected the name of a drawing in route.geojson`);
     if (b?.paint !== undefined) {
-      if (!b?.tiles || typeof b.paint !== "object" || Array.isArray(b.paint)) fail(`${where}.paint`, `expected an object of MapLibre raster paint properties, for raster tiles`);
+      if (!b?.tiles) fail(`${where}.paint`, `applies to raster tiles only`);
+      else if (!b.paint || typeof b.paint !== "object" || Array.isArray(b.paint)) fail(`${where}.paint`, `expected an object of MapLibre raster paint properties`);
       else
         for (const [k, v] of Object.entries(b.paint)) {
           const range = RASTER_PAINT[k];
