@@ -1,8 +1,8 @@
 // The surface (docs/design/surface.md): one map, one sheet, one selection.
 //
-// Selection: item 0 is the trail, 1..n the stations. Marker taps, prev/next,
-// arrow keys and the URL hash all go through select(); the map, the card and the
-// hash follow it.
+// Selection: item 0 is the trail, 1..n the stations. Marker taps, the card's
+// links, arrow keys and the address all go through select(); the map, the card
+// and the address follow it.
 //
 // Portrait: the map fills the screen; the sheet is a scroll container over it
 // whose top is a transparent spacer (touches there reach the map). Scroll
@@ -13,7 +13,8 @@
 
 import "@fontsource-variable/public-sans";
 import "./style.css";
-// Every stylesheet of the engine's before the trail's theme.css, which virtual:trail brings.
+// Every stylesheet of the engine's before the trail's theme.css, which virtual:trail brings;
+// here only, as card.ts and what it imports also run in Node, for the pages' markup (vite.config.ts).
 import "maplibre-gl/dist/maplibre-gl.css";
 import "./content/player.css";
 import "./language.css";
@@ -147,11 +148,38 @@ function readSaved(): Saved | undefined {
   }
 }
 
-const hashN = parseHash();
-const saved = readSaved();
-const resume = saved && saved.n === hashN ? saved : undefined;
+// --- addresses (docs/design/surface.md, State) -----------------------------
+// An item's page is the site's root for the overview and <id>/ below it for a
+// station (the build writes each, vite.config.ts); #<id> or #<n> on any page
+// names one too, the form printed codes and older links carry. The root is
+// one folder above this script, which sits in assets/ in a build and in app/
+// on the dev server: it holds whichever page the visitor arrived on.
+const siteRoot = new URL(/* @vite-ignore */ "../", import.meta.url).pathname;
+const ids = trail.items.map((it) => it.id);
+const pageOf = (n: number) => (n === 0 ? siteRoot : `${siteRoot}${ids[n]}/`);
+/** An item's address for a link or the history: its page, with the address's query (a ?lang= stays). */
+const href = (n: number) => pageOf(n) + location.search;
 
-let current = hashN;
+/** The item the address names: #<id> or #<n>, else the page; the overview where it names none. */
+function itemFromUrl(): number {
+  const ref = location.hash.slice(1);
+  if (ref) {
+    const byId = ids.indexOf(ref);
+    if (byId > 0) return byId;
+    if (/^\d+$/.test(ref) && Number(ref) <= last) return Number(ref);
+  }
+  if (!location.pathname.startsWith(siteRoot)) return 0;
+  const page = location.pathname.slice(siteRoot.length).replace(/(^|\/)index\.html$/, "").replace(/\/$/, "");
+  return Math.max(0, ids.indexOf(page));
+}
+
+const startN = itemFromUrl();
+// The address in one form, the item's page: a printed code's #7 becomes 7/.
+if (location.pathname !== pageOf(startN) || location.hash) history.replaceState(history.state, "", href(startN));
+const saved = readSaved();
+const resume = saved && saved.n === startN ? saved : undefined;
+
+let current = startN;
 const mapEl = document.getElementById("map")!;
 // The map needs WebGL2, which a device can lack or have switched off (an old
 // GPU, a blocked driver, a hardened browser mode): MapLibre then throws. The
@@ -443,13 +471,8 @@ const mayHop = () => minimised() && moreBelow() && !reduceMotion.matches;
 
 // --- selection ---------------------------------------------------------------
 
-function parseHash(): number {
-  const n = Number(location.hash.replace(/^#/, ""));
-  return Number.isInteger(n) && n >= 0 && n <= last ? n : 0;
-}
-
 function render(n: number) {
-  const parts = renderCard(trail, n, lang, s);
+  const parts = renderCard(trail, n, lang, s, href);
   head.innerHTML = parts.head;
   body.innerHTML = parts.body;
   end.innerHTML = parts.end;
@@ -486,7 +509,7 @@ function select(n: number, opts: { walk?: boolean; from?: number; fromHistory?: 
     card.animate(hop ? slideAndHop : slideIn, { duration: hop ? 740 : 220 });
   }
   // Each station change is a history entry: Back steps back through the cards.
-  if (changed && !opts.fromHistory) history.pushState(null, "", n === 0 ? location.pathname + location.search : `#${n}`);
+  if (changed && !opts.fromHistory) history.pushState(null, "", href(n));
 
   if (!portrait()) sheet.scrollTop = 0;
   // The one transition the site initiates: walk on, sheet down to its peek.
@@ -506,16 +529,19 @@ function select(n: number, opts: { walk?: boolean; from?: number; fromHistory?: 
 
 card.addEventListener("click", (e) => {
   const go = (e.target as Element).closest<HTMLElement>("[data-go]");
-  if (!go) return;
+  // A link opened in a new tab or window is the browser's.
+  if (!go || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  e.preventDefault();
   const n = Number(go.dataset.go);
   // From the overview's card (its list, "Start at 1"), a station is opened on its own (docs/design/surface.md, Camera).
   select(n, { walk: go.dataset.walk === "1", opened: current === 0 && n > 0 });
 });
 
-// Back/Forward through those entries, or a hash typed or followed in the same tab.
+// Back/Forward through those entries, or a #<id> typed or followed in the same tab, which then takes the item's page.
 const fromUrl = () => {
-  const n = parseHash();
+  const n = itemFromUrl();
   if (n !== current) select(n, { fromHistory: true, from: Math.sign(n - current) });
+  if (location.hash) history.replaceState(history.state, "", href(n));
 };
 addEventListener("popstate", fromUrl);
 addEventListener("hashchange", fromUrl);

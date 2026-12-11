@@ -5,7 +5,7 @@
 
 import type { Leg, Localized, Trail } from "./trail-types.ts";
 import { formatDistance, formatMinutes, type Strings } from "./strings.ts";
-import { esc } from "./html.ts";
+import { attr, esc } from "./html.ts";
 
 /** The legs at item n: into it from the stop before, on to the stop after. The walk's start and end are stops where they lie apart (trail-types.ts, Leg). */
 export function wayAt(trail: Trail, n: number): { into?: Leg; on?: Leg } {
@@ -38,6 +38,8 @@ export interface StripMarks {
   glyph: string;
   prev: string;
   next: string;
+  /** An item's address, for the links to the stops (card.ts, Href). */
+  href: (n: number) => string;
 }
 
 /** A stop at an end of the strip: what its button shows (nothing: the walk's end at a place of its own, which the map doesn't mark either), the item a tap selects, and what a screen reader calls it. */
@@ -54,7 +56,7 @@ const unit = (t: string) => t.replace(/ (?=(?:k?m|min|h)\b)/g, "\u00a0");
 /**
  * A station's way strip, the head's row for moving along the trail: the stop
  * before as a button, the leg from it, this station, the leg on, the stop
- * after as a button. A half is the button to its stop; this station stands in
+ * after as a button. A half is the link to its stop; this station stands in
  * the middle on every card. Where no leg leads to a stop, before station 1
  * and after the last, the half holds the overview.
  */
@@ -77,7 +79,7 @@ export function renderWayStrip(trail: Trail, n: number, lang: string, s: Strings
     if (!leg) {
       // The overview in the colours of the way back on either side: after the last station it is not the way on.
       const drawn = [button(side, "prev", esc(s.overview)), LINE];
-      return `<button class="way-leg" data-go="0"><span class="sr">${esc(s.overview)}</span>${(side === "prev" ? drawn : drawn.reverse()).join("")}</button>`;
+      return `<a class="way-leg" href="${attr(marks.href(0))}" data-go="0" draggable="false"><span class="sr">${esc(s.overview)}</span>${(side === "prev" ? drawn : drawn.reverse()).join("")}</a>`;
     }
     const to = stop(side === "prev" ? leg.from : leg.to, side);
     const figures = legFigures(leg, lang, s);
@@ -85,7 +87,7 @@ export function renderWayStrip(trail: Trail, n: number, lang: string, s: Strings
     const figs = `<span class="way-figs" aria-hidden="true">${figures.map((f, i) => `<span${i ? ` class="way-time"` : ""}>${unit(esc(f))}</span>`).join("")}</span>`;
     const drawn = [mark, LINE, figs, LINE];
     const inner = `<span class="sr">${esc(`${to.name}, ${figures.join(", ")}`)}</span>${(side === "prev" ? drawn : drawn.reverse()).join("")}`;
-    return to.go === undefined ? `<span class="way-leg">${inner}</span>` : `<button class="way-leg" data-go="${to.go}">${inner}</button>`;
+    return to.go === undefined ? `<span class="way-leg">${inner}</span>` : `<a class="way-leg" href="${attr(marks.href(to.go))}" data-go="${to.go}" draggable="false">${inner}</a>`;
   };
 
   return `${half(into, "prev")}<span class="way-here" aria-current="true"><span class="sr">${s.station} </span>${n}</span>${half(on, "next")}`;

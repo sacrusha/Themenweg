@@ -3,6 +3,7 @@ node_modules/
 __pycache__/
 # build output, and wrangler's local state
 src/dist/
+src/dist-*/
 .wrangler/
 # agent worktrees
 .worktrees/

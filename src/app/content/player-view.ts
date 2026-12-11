@@ -2,7 +2,6 @@
 // `.player[data-audio]` in the card by these classes; a view may leave parts
 // out.
 
-import "./player.css";
 import type { Strings } from "../strings.ts";
 import { attr, esc } from "../html.ts";
 import type { Track } from "./context.ts";

@@ -103,6 +103,8 @@ What it is for: the visitor sees on the map where they are and which way they fa
 
 A reload, a tab discarded after screen-lock and restored, or the phone's Back should cost the visitor nothing, so the tab keeps where they were. Selecting a station is navigation, and each selection is a history entry: Back that left the site would surprise. A turn of the phone starts the sheet as on arrival, for the hints' sake (Depth).
 
+Each item has a page of its own, the overview at the site's address and a station at `<id>/` below it (docs/design/trail-content.md, Order and numbers), with its own title, description and preview picture and its card's markup in the source language: what a search engine indexes, what a shared link's preview shows, and what a browser reads before the script has arrived or without it. The script takes over whichever page it lands on and moves between items within it, loading no other page; the links between items are links, so a new tab or a copied address works as anywhere else. `#<id>` on any page names a station too and then gives way to its page's address. It is the form for printed codes: a publisher's redirect from its own address keeps it, where a path after that address survives only if the redirect passes paths on. The pages need a server that serves a folder's `index.html` at the folder's address, as Cloudflare Pages, GitHub Pages and the Apache under a CMS do (secrets/README.md, folder.&lt;target&gt;.env).
+
 ### Language
 
 The choice is compact, the current code and a ∨, as Swiss government sites show it. Which language opens: docs/design/trail-content.md, Languages.
@@ -115,7 +117,8 @@ Which basemap opens is the trail's choice (docs/design/trail-content.md, trail.j
 
 - Whether visitors find out that the sheet scrolls: whether the cut line, "Weiterlesen" and the bounce are noticed, and whether they are enough.
 - Whether those who need a card read aloud find the player below the peek. A second play button in the head would reach them.
-- Whether a link to a station (a QR code at its sign) should land with the card at full extent: the visitor standing there wants the text.
+- Whether a link to a station (a QR code at its sign) should land with the card at full extent: the visitor standing there wants the text. An arrival by `#<id>` comes from a printed code or a link from before the pages (State), so the site can tell it from a shared page.
+- Which language a search engine keeps of a page: the markup is the source language's, but one that runs the script gets the language its browser asks for, or English where the trail has it and that is none of the trail's languages (docs/design/trail-content.md, Languages), a machine translation included.
 - Whether audio should carry on, or go on to the next station's, when the visitor walks on.
 - Whether the trail's name in the top bar reads as the way to the overview, and whether visitors look for the language at the top of the screen, away from the text it changes.
 - Whether visitors recognise the layers symbol as the way to another map.

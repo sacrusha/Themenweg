@@ -12,7 +12,7 @@
 //   it) and cuts the next line; without such a row, the lead's first line is
 //   the one cut. The shell's scroll marker lies over the cut line's right
 //   end. At its lowest the sheet shows only a marker-high strip of the lead.
-// - A `[data-go="n"]` button selects item n, as the shell's own buttons do.
+// - A `[data-go="n"]` element selects item n, as the shell's own links do.
 // - A `.player[data-audio]` element is a view of the shell's audio
 //   (player.ts binds it; content/player-view.ts is the framework's).
 

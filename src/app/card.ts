@@ -1,9 +1,10 @@
 // The card for one item: head (always visible), body, end.
 // The head and the end are the shell's; the body is the content framework's
 // (content/, docs/design/layers.md), given the item and what the shell has
-// prepared for it (content/context.ts). Pure rendering; main.ts wires the
-// buttons (data-go = item number to select, data-walk = the site-initiated
-// "walk on" that also collapses the sheet).
+// prepared for it (content/context.ts). Pure rendering, also at build time
+// for the pages' markup (vite.config.ts); main.ts wires the links (data-go =
+// item number to select, data-walk = the site-initiated "walk on" that also
+// collapses the sheet).
 
 import type { Trail } from "./trail-types.ts";
 import { formatDistance, type Strings } from "./strings.ts";
@@ -24,7 +25,14 @@ export interface CardParts {
   label: string;
 }
 
-export function renderCard(trail: Trail, n: number, lang: string, s: Strings, body: BodyRenderer = renderBody): CardParts {
+/** An item's address: its page, as a path from the page the card is on or from the host's root. */
+export type Href = (n: number) => string;
+
+/** A link to item k: a link for the browser (a new tab, a copied address, no script), a selection for main.ts. Not draggable, so a drag from it moves the sheet. */
+const goLink = (href: Href, k: number, cls: string, inner: string, extra = "") =>
+  `<a class="${cls}" href="${attr(href(k))}" data-go="${k}"${extra} draggable="false">${inner}</a>`;
+
+export function renderCard(trail: Trail, n: number, lang: string, s: Strings, href: Href, body: BodyRenderer = renderBody): CardParts {
   const tx = textFor(trail, lang);
   const item = trail.items[n];
   const last = trail.items.length - 1;
@@ -49,11 +57,9 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
     const size = tx(trail.lengthStated) ? esc(tx(trail.lengthStated)) : trail.length ? `${s.approx} ${formatDistance(trail.length, lang, s)}` : "";
     orient = `
       <span class="orient-info"><span>${s.stationCount.replace("{n}", String(trail.items.length - 1))}</span>${size ? `<span>${size}</span>` : ""}</span>
-      <button class="go go-next" data-go="1" aria-label="${attr(`${s.startAt} ${s.station} 1: ${tx(first.title)}`)}">
-        <span>${s.startAt} 1</span>${chevron}
-      </button>`;
+      ${goLink(href, 1, "go go-next", `<span>${s.startAt} 1</span>${chevron}`, ` aria-label="${attr(`${s.startAt} ${s.station} 1: ${tx(first.title)}`)}"`)}`;
   } else {
-    orient = renderWayStrip(trail, n, lang, s, tx, { glyph: trailGlyph, prev: chevronLeft, next: chevron });
+    orient = renderWayStrip(trail, n, lang, s, tx, { glyph: trailGlyph, prev: chevronLeft, next: chevron, href });
   }
 
   const label = n === 0 ? tx(item.title) : `${n} · ${tx(item.title)}`;
@@ -73,10 +79,10 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
           .slice(1)
           .map((st) => {
             const sub = trail.stationFields.map((f) => tx(st.fields[f.key])).find(Boolean);
-            return `<li><button class="station-link" data-go="${st.n}">
+            return `<li>${goLink(href, st.n, "station-link", `
         <span class="badge badge-small" aria-hidden="true">${st.n}</span>
         <span><span class="station-link-title">${esc(tx(st.title))}</span>${sub ? `<span class="station-link-sub">${esc(sub)}</span>` : ""}</span>
-      </button></li>`;
+      `)}</li>`;
           })
           .join("")}</ol>`
       : "";
@@ -88,13 +94,13 @@ export function renderCard(trail: Trail, n: number, lang: string, s: Strings, bo
     // The leg on once more, where the visitor sets out on it after reading (docs/design/surface.md, Distances and times).
     const leg = wayAt(trail, n).on;
     const figures = leg ? legFigures(leg, lang, s).join(" · ") : "";
-    end = `<button class="walk" data-go="${n + 1}" data-walk="1">
+    end = goLink(href, n + 1, "walk", `
       <span class="walk-label">${n === 0 ? `${s.startAt} 1` : s.next}${figures ? ` · ${figures}` : ""}</span>
       <span class="walk-target"><span class="walk-n">${n + 1}</span> ${esc(tx(next.title))}</span>
       <span class="walk-arrow" aria-hidden="true">→</span>
-    </button>`;
+    `, ` data-walk="1"`);
   } else {
-    end = `<button class="walk walk-quiet" data-go="0"><span class="walk-target">${s.toOverview}</span></button>`;
+    end = goLink(href, 0, "walk walk-quiet", `<span class="walk-target">${s.toOverview}</span>`);
   }
 
   // The sources of the trail's data, then the engine's own mark: last on the overview, below the trail's footer.

@@ -84,6 +84,8 @@ export interface Recording {
 export interface Item {
   /** 0 for the trail, 1..n for stations: the number on the ground signage. */
   n: number;
+  /** The station's part of its address and of printed codes (`<id>/`, `#<id>`): station.json's `id`, else its number; "" for the trail. */
+  id: string;
   title: Localized;
   /**
    * Where room is short (the card's head, the lock screen): what the title

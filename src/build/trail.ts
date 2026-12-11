@@ -71,7 +71,7 @@ const KNOWN = {
   theme: ["accent", "accentDark"],
   footer: ["logos", "text"],
   audio: ["voices", "rate", "say", "captions"],
-  station: ["title", "shortTitle", "position", "fields", "images", "recordings", "object"],
+  station: ["id", "title", "shortTitle", "position", "fields", "images", "recordings", "object"],
   recording: ["title", "file", "url", "lang"],
   object: ["name", "nameSide", "geometry", "gone", "source"],
   stationField: ["key", "label"],
@@ -259,6 +259,7 @@ export function loadTrail(dir: string): SourceTrail {
   const images0 = readImages(dir, raw.images, "trail.json", checks);
   const item0: SourceItem = {
     n: 0,
+    id: "",
     dir,
     title: title0,
     shortTitle: loc(raw.shortTitle, "trail.json shortTitle", false),
@@ -283,6 +284,10 @@ export function loadTrail(dir: string): SourceTrail {
       if (!fieldKeys.has(k)) fail(`${where} fields.${k}`, `not declared in trail.json stationFields`);
       fields[k] = loc(v, `${where} fields.${k}`, false);
     }
+    // The station's part of its address (<id>/, #<id>), and so of printed codes: its own where it says so, else its number.
+    const id = s.id ?? String(i + 1);
+    if (typeof id !== "string" || !/^[a-z0-9][a-z0-9-]*$/.test(id) || id === "assets")
+      fail(`${where} id`, `must be lower-case letters, digits and hyphens, and not "assets" (the build's own folder)`);
     const title = loc(s.title, `${where} title`, true);
     const images = readImages(sdir, s.images, where, checks);
     if (s.object !== undefined) {
@@ -291,6 +296,7 @@ export function loadTrail(dir: string): SourceTrail {
     }
     return {
       n: i + 1,
+      id: String(id),
       dir: sdir,
       title,
       shortTitle: loc(s.shortTitle, `${where} shortTitle`, false),
@@ -302,6 +308,11 @@ export function loadTrail(dir: string): SourceTrail {
       recordings: readRecordings(sdir, s.recordings, `${where} recordings`, lang0, checks),
       ...(s.object === undefined ? {} : { object: readObject(s.object, `${where} object`, checks) }),
     };
+  });
+
+  const ids = stations.map((st) => st.id);
+  ids.forEach((id, i) => {
+    if (ids.indexOf(id) !== i) fail(`stations/${basename(folders[i])}/station.json id`, `"${id}" is station ${ids.indexOf(id) + 1}'s too`);
   });
 
   const routeFile = join(dir, "route.geojson");

@@ -41,7 +41,7 @@ trails/<id>/
 
 **Texts** are objects keyed by language code, `{ "de": "…", "en": "…" }`. The first code in `trail.json` `languages` is the source language and must be present wherever a text is required; other languages may be missing, and the site falls back to the source language.
 
-**Order and numbers.** Station folders sort by name; the n-th folder is station n, and n is the number on the map marker, in the URL (`#7`) and, where a trail's signs are numbered, on the signs. So folders are named with a two-digit prefix in walking order; the slug after it is only for people.
+**Order and numbers.** Station folders sort by name; the n-th folder is station n, and n is the number on the map marker and, where a trail's signs are numbered, on the signs. So folders are named with a two-digit prefix in walking order; the slug after it is only for people. A station's address is its `id` (station.json), its number unless it names another: its page is `<id>/` below the site's address, and `#<id>` on any of the site's pages leads to it as well, the form for printed codes (docs/design/surface.md, State). Printed codes and shared links carry the id, so where codes are out, a station inserted before others leaves them their old numbers as ids.
 
 ### trail.json
 
@@ -101,6 +101,7 @@ A face sets where its letters sit in every box that centres them: the head's but
 
 | Field | | |
 |---|---|---|
+| `id` | | The station's part of its address and of printed codes (Order and numbers): lower-case letters, digits and hyphens, `"7"` or `"muehle"`. Its number where it has none. |
 | `title` | required, text | The station's heading (the sign's title). |
 | `shortTitle` | text | The title in fewer words, for the card's head and the lock screen while it plays. `npm run check` lists titles over about 45 characters that have none. |
 | `position` | required | `[longitude, latitude]`, WGS84 degrees, GeoJSON order: where the sign stands, as surveyed, else as the trail's own map shows it (Objects). Stations that share a sign share its position. |

@@ -7,7 +7,6 @@
 // visitor has built up (the same station, sheet position and map view are
 // saved before it, main.ts), so the reload is the cheap, robust switch.
 
-import "./language.css";
 import type { Item, Localized, Trail } from "./trail-types.ts";
 import { uiStrings, type Strings } from "./strings.ts";
 import { session, store } from "./store.ts";

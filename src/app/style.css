@@ -134,6 +134,11 @@ button {
   color: inherit;
   cursor: pointer;
 }
+/* A link to an item (card.ts, goLink) looks like the button it is to the eye; its class decides. */
+a:where([data-go]) {
+  color: inherit;
+  text-decoration: none;
+}
 
 :focus-visible {
   outline: 3px solid var(--accent-text);
@@ -821,7 +826,7 @@ button {
 }
 /* A link in a card, in its text, captions, facts or links: the accent as
    text. :where() leaves any class's own colour above it. */
-:where(.card-body) a {
+:where(.card-body) a:where(:not([data-go])) {
   color: var(--accent-text);
   text-underline-offset: 3px;
 }
