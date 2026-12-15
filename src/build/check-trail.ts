@@ -46,6 +46,7 @@ try {
     gap("texts", (it) => !!it.body[src] && !it.body[lang]);
     gap("fields", (it) => Object.values(it.fields).some(lacks));
     gap("image captions", (it) => it.images.some((im) => lacks(im.caption) || lacks(im.alt)));
+    gap("credits", (it) => lacks(it.credit));
     console.log(
       `Language ${lang}${t.machineTranslated.includes(lang) ? " (machine translation, marked as such in the cards)" : ""}: ` +
         (gaps.length ? gaps.join("; ") + " (the cards fall back to " + src + ")" : "complete"),

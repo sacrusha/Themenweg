@@ -979,7 +979,8 @@ a[href^="tel:"] {
   font: inherit;
   font-weight: 650;
 }
-.photo-credits {
+.photo-credits,
+.text-credit {
   margin: 10px 0 0;
   color: var(--muted);
   font-size: 0.8rem;
@@ -1046,7 +1047,8 @@ a[href^="tel:"] {
   line-height: 1.4;
 }
 .data-credits a,
-.photo-credits a {
+.photo-credits a,
+.text-credit a {
   color: inherit;
   text-underline-offset: 3px;
 }

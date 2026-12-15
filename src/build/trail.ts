@@ -64,14 +64,14 @@ const NAME_SIDES: NameSide[] = ["below", "above", "right", "left", "below-right"
 
 /** The fields the format knows, per kind of object (docs/design/trail-content.md). */
 const KNOWN = {
-  trail: ["languages", "machineTranslated", "title", "shortTitle", "subtitle", "publisher", "duration", "walkMinutes", "length", "gettingThere", "start", "end", "arrivals", "links", "stationFields", "images", "theme", "mark", "brandName", "cover", "footer", "map", "audio", "recordings", "sources"],
+  trail: ["languages", "machineTranslated", "title", "shortTitle", "subtitle", "publisher", "duration", "walkMinutes", "length", "gettingThere", "start", "end", "arrivals", "links", "stationFields", "images", "theme", "mark", "brandName", "cover", "footer", "map", "audio", "recordings", "credit", "sources"],
   map: ["basemaps", "margin"],
   endpoint: ["name", "position"],
   arrival: ["kind", "name", "position", "note", "link", "source"],
   theme: ["accent", "accentDark"],
   footer: ["logos", "text"],
   audio: ["voices", "rate", "say", "captions"],
-  station: ["id", "title", "shortTitle", "position", "fields", "images", "recordings", "object"],
+  station: ["id", "title", "shortTitle", "position", "fields", "images", "recordings", "credit", "object"],
   recording: ["title", "file", "url", "lang"],
   object: ["name", "nameSide", "geometry", "gone", "source"],
   stationField: ["key", "label"],
@@ -256,6 +256,7 @@ export function loadTrail(dir: string): SourceTrail {
   // The captions make-audio.py speaks after the text, where trail.json asks for them.
   const spokenCaptions = (images: SourceImage[]) => (lang: string) =>
     raw.audio?.captions === true ? images.map((im) => im.caption?.[lang]?.trim() ?? "").filter(Boolean) : [];
+  const credit = (v: unknown, where: string) => mapTexts(loc(v, where, false), (t) => marked.parseInline(t, { async: false }) as string);
   const images0 = readImages(dir, raw.images, "trail.json", checks);
   const item0: SourceItem = {
     n: 0,
@@ -268,6 +269,7 @@ export function loadTrail(dir: string): SourceTrail {
     images: images0,
     audio: readAudio(dir, dir, languages, manifest, (l) => title0[l] ?? title0[lang0] ?? "", spokenCaptions(images0)),
     recordings: readRecordings(dir, raw.recordings, "trail.json recordings", lang0, checks),
+    credit: credit(raw.credit, "trail.json credit"),
   };
 
   const folders = stationFolders(dir);
@@ -306,6 +308,7 @@ export function loadTrail(dir: string): SourceTrail {
       images,
       audio: readAudio(dir, sdir, languages, manifest, (l) => title[l] ?? title[lang0] ?? "", spokenCaptions(images)),
       recordings: readRecordings(sdir, s.recordings, `${where} recordings`, lang0, checks),
+      credit: credit(s.credit, `${where} credit`),
       ...(s.object === undefined ? {} : { object: readObject(s.object, `${where} object`, checks) }),
     };
   });

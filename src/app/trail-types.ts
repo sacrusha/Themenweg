@@ -101,6 +101,8 @@ export interface Item {
   audio: Record<string, Audio>;
   /** The publisher's recordings for the item, in their order. */
   recordings: Recording[];
+  /** What the item's text owes and to whom (its author, what it was written from, their licence), HTML per language. Not spoken. */
+  credit: Localized;
   /** Where the sign stands, or on a trail without signs the thing it is about. */
   position?: LngLat;
   /** The thing the station is about, where that is not the spot the sign stands on. */

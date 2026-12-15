@@ -45,7 +45,7 @@ The building, the mill, the bridge no longer there; often the sign is all that r
 
 ### Milestones and sources
 
-A timeline of the place, the sources a claim rests on, further reading for home. Example: the demo trail's item 0 links Goethe's travel notes of 1797, which its stations quote. Themenweg: can do, as a list, table or links in the text.
+A timeline of the place, the sources a claim rests on, further reading for home. Example: the demo trail's item 0 links Goethe's travel notes of 1797, which its stations quote. Themenweg: can do, as a list, table or links in the text; what a text rests on also in its item's credit, which the speech leaves out (docs/design/trail-content.md, Sources).
 
 ### Voices
 

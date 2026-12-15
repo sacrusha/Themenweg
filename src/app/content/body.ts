@@ -1,10 +1,11 @@
 // The content framework's card body (docs/design/layers.md): the blocks a
 // trail's data fills in. Station: what is left of the walk (the shell's
 // line), the machine-translation note, the fields, the player, the text with
-// the photos it places, the recordings, the other photos. Item 0: the cover,
-// the subtitle, the note, the player, the text, the recordings, the facts,
-// the station list (the shell's), photos, links, publisher and footer. A
-// trail's theme.css restyles these classes.
+// the photos it places, the recordings, the other photos, the text's credit.
+// Item 0: the cover, the subtitle, the note, the player, the text, the
+// recordings, the facts, the station list (the shell's), photos, the text's
+// credit, links, publisher and footer. A trail's theme.css restyles these
+// classes.
 
 import type { Image, Item, Localized, Logo } from "../trail-types.ts";
 import { formatDistance, formatMinutes, type Strings } from "../strings.ts";
@@ -32,8 +33,12 @@ function stationBody(ctx: BodyContext, player: string): string {
     ${player}
     ${text.html ? `<div class="prose">${text.html}</div>` : ""}
     ${recordings(ctx)}
-    ${figures(item, tx, s, text.placed)}`;
+    ${figures(item, tx, s, text.placed)}
+    ${textCredit(ctx)}`;
 }
+
+/** What the item's text owes and to whom, in small print as a board ends with it. */
+const textCredit = ({ item, tx }: BodyContext) => (tx(item.credit) ? `<p class="text-credit">${tx(item.credit)}</p>` : "");
 
 /** The item's text with the pictures it places (content/placed.ts) where it places them, and which those are. */
 function textWithPictures(item: Item, tx: (l?: Localized) => string, s: Strings): { html: string; placed: Set<number> } {
@@ -122,6 +127,7 @@ function overviewBody(ctx: BodyContext, player: string): string {
     <h2>${s.stations}</h2>
     ${ctx.stations}
     ${figures(item, tx, s, text.placed)}
+    ${textCredit(ctx)}
     ${links}
     ${tx(trail.publisher) ? `<p class="publisher"><span>${__THEMENWEG_DEMO__ ? s.demoPublisher : s.publisher}</span> ${esc(tx(trail.publisher))}</p>` : ""}
     ${logos || footerText ? `<footer class="trail-footer">
