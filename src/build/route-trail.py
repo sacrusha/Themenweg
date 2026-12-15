@@ -257,7 +257,9 @@ def _overpass(query: str) -> bytes:
         for host in OVERPASS:
             try:
                 req = urllib.request.Request(host + "/api/interpreter", data=urllib.parse.urlencode({"data": query}).encode(), headers=UA)
-                return urllib.request.urlopen(req, timeout=70).read()
+                body = urllib.request.urlopen(req, timeout=70).read()
+                json.loads(body)  # a server whose database is down answers 200 with an HTML error page
+                return body
             except Exception as e:  # the public servers fail often; try the next
                 print("overpass", host, e, file=sys.stderr)
         time.sleep(4)
