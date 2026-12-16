@@ -454,7 +454,8 @@ function edgeButton(canvas: HTMLCanvasElement, size: EdgeSize, deg: number, arro
   ctx.lineTo(len * 0.75, -len * 0.25);
   ctx.lineWidth = 2.4;
   ctx.lineCap = ctx.lineJoin = "round";
-  ctx.strokeStyle = colour(getComputedStyle(root), "--on-marker");
+  // --accent-dark carries white text in every theme, so it reads on the white button; --on-marker is white where a trail's markers are dark.
+  ctx.strokeStyle = colour(getComputedStyle(root), "--accent-dark");
   ctx.stroke();
   ctx.restore();
   return { ctx, x: arrowLeft ? pad + w - r : pad + r, y };
