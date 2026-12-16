@@ -106,7 +106,7 @@ A face sets where its letters sit in every box that centres them: the head's but
 | `title` | required, text | The station's heading (the sign's title). |
 | `shortTitle` | text | The title in fewer words, for the card's head and the lock screen while it plays. `npm run check` lists titles over about 45 characters that have none. |
 | `position` | required | `[longitude, latitude]`, WGS84 degrees, GeoJSON order: where the sign stands, as surveyed, else as the trail's own map shows it (Objects). Stations that share a sign share its position. |
-| `object` | object | What the station is about, where that isn't the spot the sign stands on: `{ "name": text, "geometry": … }` (Objects). |
+| `objects` | list | What the station is about, where that isn't the spot the sign stands on: `[{ "name": text, "geometry": … }, …]`, one for each thing (Objects). |
 | `fields` | object | Values for the trail's `stationFields`, by key; each a text. Keys not declared there are an error. |
 | `images` | list | `{ "file": "kestrel.jpg", "caption": text, "alt": text, "credit": "…", "license": "…", "page": "https://…" }`. `file` is next to `station.json` (JPEG, PNG, WebP, GIF or SVG). `caption` takes inline Markdown, so a species' name can be in italics as the sign prints it (`"Kestrel (*Falco tinnunculus*)"`); `alt` is plain text and defaults to the caption's words. `credit` and `license` are shown with the photos; a Creative Commons licence named as its deed names it ("CC BY-SA 4.0", "CC BY 3.0 de", "CC0") links to its text, and `page`, where the picture is published (its Commons page), is what the credit links to. The card shows the photos where the text places them (text.&lt;lang&gt;.md), the others after the text. |
 | `recordings` | list | The publisher's recordings for the station beyond its spoken text (recordings). |
@@ -116,12 +116,15 @@ A face sets where its letters sit in every box that centres them: the head's but
 
 Purpose: a visitor can tell what a station is about in the world, and where it is, when that isn't where the sign stands: planning at home, walking there, standing at the sign.
 
-A station's `position` is its sign, and what the sign is about can lie elsewhere (docs/design/surface.md, Objects): a building across a square, or some hundreds of metres off. Where a station has such a thing, `object` names it and gives its shape, which the map draws. An object is a real, defined thing; a station about a theme with nothing in particular to look at has none.
+A station's `position` is its sign, and what the sign is about can lie elsewhere (docs/design/surface.md, Objects): a building across a square, or some hundreds of metres off. Where a station has such things, `objects` lists them, each with its name and its shape, which the map draws. An object is a real, defined thing; a station about a theme with nothing in particular to look at has none.
+
+Each thing the visitor tells apart from the others is an object of its own, so that the map names it where it is: a church and its parsonage are two. A thing in parts that is one thing to the visitor, an estate's houses or two rocks, is one object with a `Multi` geometry.
 
 - `name`, required, text: what the thing is, in a few words. The map shows it with the shape; the card says the rest.
-- `nameSide`: the side of the thing its name stands on, as the map shows it, north up: `"above"`, `"below"`, `"left"`, `"right"`, or a corner, `"above-left"`, `"above-right"`, `"below-left"`, `"below-right"`. Without one, the name stands inside a shape that has room for it at the map's scale, else below. The map searches for no free place, so the name's place is judged by looking at it, with its station selected, at the scale the station opens at and zoomed in from there: it is there to read in full, and not to lie on a neighbour's object, where it would be taken for that one's name. Further out, a marker over part of the name does no harm.
+- `nameSide`: the side of the thing its name stands on, as the map shows it, north up: `"above"`, `"below"`, `"left"`, `"right"`, or a corner, `"above-left"`, `"above-right"`, `"below-left"`, `"below-right"`. Without one, the name stands inside a shape that has room for it at the map's scale, else below. The map searches for no free place, so the name's place is judged by looking at it, with its station selected, at the scale the station opens at and zoomed in from there: it is there to read in full, and not to lie on a neighbour's object or another of its station's, where it would be taken for that one's name. Further out, a marker over part of the name does no harm.
 - `geometry`: a GeoJSON geometry in WGS84: a `Polygon` for a thing with an extent (a roof, a pond, a meadow), a `LineString` for a thing along a line (a hedge, a wall, a stretch of a stream), a `Point` for a thing at a spot (a tree, a statue), or their `Multi` forms for a thing in parts (two rocks). The geometry alone, not a Feature; a polygon's rings end on their first point.
 - `gone`, text: where the thing is gone and the sign is all that remains of it, what became of it, as the trail says it ("demolished in 1984, flats since"). The map then draws where it stood as gone, with this under its name. Its geometry is where it stood: a shape from an older edition of the national map or a plan, or a point where only the spot is known.
+- `secondary`: `true` for a thing the station tells of beside what it is about, such as the shed across the road from the villa the station is about. The map draws it only while its station is selected, and lighter; the camera brings it into view as it does the neighbouring stations, not at any cost (docs/design/surface.md, Objects). On a sign already printed, what the station tells of is given; where the stations are still being written, a thing worth a mention may rather go unmarked, and one worth a section may be a station of its own.
 - `source`: where the geometry comes from, where that isn't the publisher's own (Sources): `"osm"` for a shape taken from OpenStreetMap.
 
 OpenStreetMap maps many such things as shapes (buildings, ponds, islets). A shape can also be traced on the aerial. `npm run check` prints each object's distance from its sign, where swapped coordinates or the wrong building show as an unlikely figure.
@@ -242,7 +245,7 @@ So data names its source where it sits, by a key, and the site credits the sourc
 |---|---|---|
 | `route.geojson`, a feature's `properties` | `source` | The route. `build/route-trail.py route` writes `"osm"`. |
 | `route.geojson`, a feature's `properties` | `heightSource` | The heights, and so the walking times. `build/route-trail.py heights` writes `"swisstopo"`. |
-| `station.json` | `object.source` | The station's object. |
+| `station.json` | `objects[].source` | A station's object. |
 | `trail.json` | `arrivals[].source` | An arrival point's position. |
 | `trail.json` | `map.basemaps[].source` | A basemap. Its source's credit is its attribution where it gives none. |
 

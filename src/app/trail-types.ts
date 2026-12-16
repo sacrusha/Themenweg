@@ -105,14 +105,14 @@ export interface Item {
   credit: Localized;
   /** Where the sign stands, or on a trail without signs the thing it is about. */
   position?: LngLat;
-  /** The thing the station is about, where that is not the spot the sign stands on. */
-  object?: StationObject;
+  /** The things the station is about, where that is not the spot the sign stands on, each named on the map; none for item 0. */
+  objects: StationObject[];
 }
 
 /** A side of an object as the map shows it, north up. */
 export type NameSide = "below" | "above" | "right" | "left" | "below-right" | "below-left" | "above-right" | "above-left";
 
-/** A station's object: a real thing, drawn on the map as its shape. */
+/** One of a station's objects: a real thing, drawn on the map as its shape. */
 export interface StationObject {
   name: Localized;
   geometry: GeoJSON.Point | GeoJSON.MultiPoint | GeoJSON.LineString | GeoJSON.MultiLineString | GeoJSON.Polygon | GeoJSON.MultiPolygon;
@@ -122,6 +122,8 @@ export interface StationObject {
   nameSide?: NameSide;
   /** Where the thing is gone: what became of it, as the trail says it ("demolished 1984"). */
   gone?: Localized;
+  /** The station tells of it beside what it is about (docs/design/surface.md, Objects). */
+  secondary?: boolean;
 }
 
 /**

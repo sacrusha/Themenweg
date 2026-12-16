@@ -8,13 +8,15 @@
     8.616623,
     47.679625
   ],
-  "object": {
-    "name": {"de": "Eisenwerk, später Aluminiumhütte", "en": "Ironworks, later aluminium smelter", "fr": "Forge, puis usine d'aluminium"},
-    "gone": {"de": "1954 abgebaut", "en": "dismantled in 1954", "fr": "démantelée en 1954"},
-    "nameSide": "above",
-    "source": "swisstopo",
-    "geometry": {"type":"Polygon","coordinates":[[[8.615529,47.679398],[8.615663,47.679333],[8.615792,47.679243],[8.615717,47.679116],[8.615609,47.67899],[8.615405,47.678979],[8.615287,47.679015],[8.61518,47.67908],[8.61518,47.679232],[8.615287,47.679268],[8.615395,47.679333],[8.615529,47.679398]]]}
-  },
+  "objects": [
+    {
+      "name": {"de": "Eisenwerk, später Aluminiumhütte", "en": "Ironworks, later aluminium smelter", "fr": "Forge, puis usine d'aluminium"},
+      "gone": {"de": "1954 abgebaut", "en": "dismantled in 1954", "fr": "démantelée en 1954"},
+      "nameSide": "above",
+      "source": "swisstopo",
+      "geometry": {"type":"Polygon","coordinates":[[[8.615529,47.679398],[8.615663,47.679333],[8.615792,47.679243],[8.615717,47.679116],[8.615609,47.67899],[8.615405,47.678979],[8.615287,47.679015],[8.61518,47.67908],[8.61518,47.679232],[8.615287,47.679268],[8.615395,47.679333],[8.615529,47.679398]]]}
+    }
+  ],
   "fields": {
     "ort": {
       "de": "Neuhausen, beim Bahnhof Neuhausen Rheinfall",

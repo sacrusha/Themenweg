@@ -26,8 +26,9 @@ try {
   console.log(`Map bounded to ${lb[0][1].toFixed(4)},${lb[0][0].toFixed(4)} – ${lb[1][1].toFixed(4)},${lb[1][0].toFixed(4)}, minimum zoom ${t.limits.minZoom}`);
   const ends = Object.entries(t.report.endsOffRoute).map(([k, d]) => ` ${k}:${d}`).join("");
   console.log(`Stations' distance to the route (m): ${t.report.offRoute.map((d, i) => `${i + 1}:${d}`).join(" ")}${ends}`);
-  const objects = t.items.filter((it) => it.object);
-  if (objects.length) console.log(`Objects, from the sign (m): ${objects.map((it) => `${it.n} ${it.object!.name[src]} ${Math.round(distance(it.position!, it.object!.at))}`).join("; ")}`);
+  const objects = t.items.filter((it) => it.objects.length);
+  const thing = (it: (typeof t.items)[number], o: (typeof it.objects)[number]) => `${o.name[src]}${o.secondary ? " (secondary)" : ""} ${Math.round(distance(it.position!, o.at))}`;
+  if (objects.length) console.log(`Objects, from the sign (m): ${objects.map((it) => `${it.n} ${it.objects.map((o) => thing(it, o)).join(", ")}`).join("; ")}`);
   const stops = t.items.slice(1);
   const nearest = (p: [number, number]) => stops.reduce((a, it) => (distance(p, it.position!) < distance(p, a.position!) ? it : a));
   if (t.arrivals.length) console.log(`Arrival points, to the nearest station (m): ${t.arrivals.map((a) => { const s = nearest(a.position); return `${a.kind} ${a.name[src]} ${Math.round(distance(a.position, s.position!))} (to ${s.n})`; }).join("; ")}`);
@@ -46,6 +47,7 @@ try {
     gap("texts", (it) => !!it.body[src] && !it.body[lang]);
     gap("fields", (it) => Object.values(it.fields).some(lacks));
     gap("image captions", (it) => it.images.some((im) => lacks(im.caption) || lacks(im.alt)));
+    gap("objects' names", (it) => it.objects.some((o) => lacks(o.name) || lacks(o.gone)));
     gap("credits", (it) => lacks(it.credit));
     console.log(
       `Language ${lang}${t.machineTranslated.includes(lang) ? " (machine translation, marked as such in the cards)" : ""}: ` +

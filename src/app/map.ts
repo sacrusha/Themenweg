@@ -1,6 +1,6 @@
 // The map: basemap, route, numbered station markers, the stations' objects,
 // and the selection's highlight (selected, previous, next, the leg to the
-// next, and the selection's object with its name).
+// next, and the selection's objects with their names).
 
 import { AttributionControl, LngLat as MLLngLat, Map as MLMap, Marker, MercatorCoordinate, Popup, setWorkerUrl, type StyleSpecification } from "maplibre-gl";
 // Bundled by Vite (?worker&url), so the build target lowers its syntax too (vite.config.ts).
@@ -56,8 +56,8 @@ export class TrailMap {
   private pins: Marker[] = [];
   /** Markers the map's closest zoom can't tell apart (sideBySide): each group's numbers, in order. */
   private together: number[][] = [];
-  private nameEl: HTMLElement;
-  private nameMark: Marker;
+  /** The selection's objects' names, one for each of its objects; more are made as a selection needs them. */
+  private names: { el: HTMLElement; mark: Marker }[] = [];
   private selected = 0;
   /** The leg the visitor is walking, where walking help knows it (walking.ts): emphasised instead of the selection's. */
   private walked?: number;
@@ -142,18 +142,16 @@ export class TrailMap {
       this.markers[item.n] = el;
     }
     this.placePins();
-    // The selection's object is named on the map; under the markers, which stay what is tapped.
-    this.nameEl = nameElement();
-    this.nameMark = new Marker({ element: this.nameEl, anchor: "center" });
+    const corner = (x: number, y: number) => new MercatorCoordinate(x, y).toLngLat();
     for (const it of trail.items) {
-      if (!it.object) continue;
-      const ms = flatPositions(it.object.geometry.coordinates).map((p) => MercatorCoordinate.fromLngLat(p));
-      const xs = ms.map((q) => q.x), ys = ms.map((q) => q.y);
-      const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-      const corner = (x: number, y: number) => new MercatorCoordinate(x, y).toLngLat();
-      this.objectBoxes.set(it.n, { x0, y0, x1, y1, south: corner(x0, y1).lat, north: corner(x0, y0).lat, west: corner(x0, y0).lng, east: corner(x1, y0).lng });
+      this.objectBoxes.set(it.n, it.objects.map((o) => {
+        const ms = flatPositions(o.geometry.coordinates).map((p) => MercatorCoordinate.fromLngLat(p));
+        const xs = ms.map((q) => q.x), ys = ms.map((q) => q.y);
+        const [x0, y0, x1, y1] = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
+        return { x0, y0, x1, y1, south: corner(x0, y1).lat, north: corner(x0, y0).lat, west: corner(x0, y0).lng, east: corner(x1, y0).lng };
+      }));
     }
-    this.map.on("zoom", () => this.placeName());
+    this.map.on("zoom", () => this.placeNames());
     this.map.on("zoomend", () => this.updateObjects());
     this.map.on("click", (e) => {
       const { x, y } = e.point;
@@ -167,7 +165,7 @@ export class TrailMap {
     const repaint = () => {
       this.markers.forEach(paintMarker);
       arrivals.forEach(paintArrival);
-      this.paintName();
+      this.paintNames();
     };
     repaint();
     repaintOnChange(repaint);
@@ -210,7 +208,7 @@ export class TrailMap {
     this.map.setStyle(this.styleFor(this.basemaps[i]), { diff: false });
     this.placePins();
     this.spread();
-    this.placeName();
+    this.placeNames();
   }
 
   /** The basemap's drawing of the route (Basemap.drawing), where the trail has it. */
@@ -374,7 +372,7 @@ export class TrailMap {
     const duration = this.reduceMotion.matches ? 0 : 450;
     if (opened && n > 0) return this.bring(n, padding, this.close(n), duration);
     const it = this.trail.items[n];
-    if (n === 0 ? this.trail.items.slice(1).every((s) => inView(s.position!)) : inView(it.position!) && (!it.object || this.nameInView(padding))) return;
+    if (n === 0 ? this.trail.items.slice(1).every((s) => inView(s.position!)) : inView(it.position!) && this.namesInView(padding)) return;
     this.bring(n, padding, this.map.getZoom(), duration, from);
   }
 
@@ -394,9 +392,10 @@ export class TrailMap {
       if (leg.to !== n && leg.from !== n) continue;
       (leg.from === step || leg.to === step ? needed : near).push(...leg.coordinates);
     }
-    const object = this.trail.items[n].object;
-    if (object) needed.push(...flatPositions(object.geometry.coordinates));
-    this.place(this.trail.items[n].position!, needed, near, padding, maxZoom, duration, object ? (zoom) => this.nameBox(n, zoom) : undefined);
+    // What the station is about, with its names, at any zoom; what it tells of beside that as far as its neighbours.
+    const objects = this.trail.items[n].objects;
+    for (const o of objects) (o.secondary ? near : needed).push(...flatPositions(o.geometry.coordinates));
+    this.place(this.trail.items[n].position!, needed, near, padding, maxZoom, duration, objects.some((o) => !o.secondary) ? (zoom) => this.namesBox(n, zoom) : undefined);
   }
 
   /** The visitor, on a tap of the locate button (docs/design/surface.md, Walking help). */
@@ -417,7 +416,7 @@ export class TrailMap {
    * Above a raised card the view is a strip: the scale stays the resting
    * view's, and lowering the sheet shows the rest. `hang`: the box, in
    * pixels from `at` at the zoom chosen, of something that hangs off what is
-   * to show at a size of its own (an object's name): it has no say in the
+   * to show at a size of its own (objects' names): it has no say in the
    * zoom, and comes into the view before `near` does, after `needed`.
    *
    * If this gets unwieldy: mirroring `needed` and `near` around `at` and
@@ -638,96 +637,124 @@ export class TrailMap {
   }
 
   /**
-   * The stations' objects, the selection's marked `sel`. A shape too small
+   * The stations' objects, the selection's marked `sel`. A secondary object
+   * is drawn only with its station selected, and then as the others are, its
+   * name telling it apart (docs/design/surface.md, Objects). A shape too small
    * at this zoom to be seen gets a ring where its name stands, as a point
    * has, so that it doesn't vanish into the map's own marks.
    */
   private objectData(): GeoJSON.FeatureCollection {
     const features: GeoJSON.Feature[] = [];
     for (const it of this.trail.items) {
-      if (!it.object) continue;
-      const properties = { n: it.n, sel: it.n === this.selected, gone: !!it.object.gone };
-      features.push({ type: "Feature", properties, geometry: it.object.geometry });
-      if (this.small(it.n)) features.push({ type: "Feature", properties, geometry: { type: "Point", coordinates: it.object.at } });
+      it.objects.forEach((o, k) => {
+        const selected = it.n === this.selected;
+        if (o.secondary && !selected) return;
+        const properties = { n: it.n, sel: selected && !o.secondary, gone: !!o.gone };
+        features.push({ type: "Feature", properties, geometry: o.geometry });
+        if (this.small(it.n, k)) features.push({ type: "Feature", properties, geometry: { type: "Point", coordinates: o.at } });
+      });
     }
     return { type: "FeatureCollection", features };
   }
 
-  /** Each object's extent in Mercator units, for its size on screen. */
-  private objectBoxes = new Map<number, { x0: number; y0: number; x1: number; y1: number; south: number; north: number; west: number; east: number }>();
+  /** Each station's objects' extents in Mercator units, for their size on screen. */
+  private objectBoxes = new Map<number, { x0: number; y0: number; x1: number; y1: number; south: number; north: number; west: number; east: number }[]>();
 
-  private screenSize(n: number, zoom = this.map.getZoom()): { w: number; h: number } {
-    const b = this.objectBoxes.get(n)!, size = worldSize(zoom);
+  /** The size on screen of station n's k-th object. */
+  private screenSize(n: number, k: number, zoom = this.map.getZoom()): { w: number; h: number } {
+    const b = this.objectBoxes.get(n)![k], size = worldSize(zoom);
     return { w: (b.x1 - b.x0) * size, h: (b.y1 - b.y0) * size };
   }
 
-  private small(n: number, zoom?: number): boolean {
-    const { w, h } = this.screenSize(n, zoom);
+  private small(n: number, k: number, zoom?: number): boolean {
+    const { w, h } = this.screenSize(n, k, zoom);
     return Math.max(w, h) < SMALL;
   }
 
-  /** The selection's object drawn as selected and named; the others faint. */
+  /** The selection's objects drawn as selected and named; the others faint. */
   private updateObjects() {
     (this.map.getSource("objects") as import("maplibre-gl").GeoJSONSource | undefined)?.setData(this.objectData());
-    this.paintName();
-    this.placeName();
+    this.paintNames();
+    this.placeNames();
   }
 
-  private paintName() {
-    const object = this.trail.items[this.selected]?.object;
-    if (object) paintName(this.nameEl, this.tx(object.name), object.gone && this.tx(object.gone));
+  private paintNames() {
+    const objects = this.trail.items[this.selected]?.objects ?? [];
+    objects.forEach((o, k) => {
+      // Under the markers, which stay what is tapped.
+      this.names[k] ??= (() => {
+        const el = nameElement();
+        return { el, mark: new Marker({ element: el, anchor: "center" }) };
+      })();
+      paintName(this.names[k].el, this.tx(o.name), o.gone && this.tx(o.gone), o.secondary);
+    });
   }
 
-  /** The name in its place (namePlace). */
-  private placeName() {
-    if (!this.trail.items[this.selected]?.object) {
-      this.nameMark.remove();
-      return;
-    }
-    const p = this.namePlace(this.selected);
-    this.nameMark.setLngLat(p.at).setOffset([p.dx, p.dy]).addTo(this.map);
+  /** The names in their places (namePlace); those the selection has no object for taken off the map. */
+  private placeNames() {
+    const objects = this.trail.items[this.selected]?.objects ?? [];
+    this.names.forEach(({ mark }, k) => {
+      if (k >= objects.length) return mark.remove();
+      const p = this.namePlace(this.selected, k);
+      mark.setLngLat(p.at).setOffset([p.dx, p.dy]).addTo(this.map);
+    });
   }
 
   /**
-   * Where the name of n's object stands at `zoom`, as the pixels from `at`
-   * to its middle (docs/design/surface.md, Objects): on the side the trail
-   * gives; without one, inside a shape with room for it, else below. The
-   * side is the shape's box's, a ring's, or a line's at its middle. What
-   * else is there has no say: markers may lie over the name.
+   * Where the name of station n's k-th object stands at `zoom`, as the pixels
+   * from `at` to its middle (docs/design/surface.md, Objects): on the side the
+   * trail gives; without one, inside a shape with room for it, else below.
+   * The side is the shape's box's, a ring's, or a line's at its middle. What
+   * else is there has no say: markers, and the station's other names, may lie
+   * over the name.
    */
-  private namePlace(n: number, zoom = this.map.getZoom()): { at: LngLat; dx: number; dy: number } {
-    const object = this.trail.items[n].object!, type = object.geometry.type;
-    const { w: nw, h: nh } = this.nameSize();
+  private namePlace(n: number, k: number, zoom = this.map.getZoom()): { at: LngLat; dx: number; dy: number } {
+    const object = this.trail.items[n].objects[k], type = object.geometry.type;
+    const { w: nw, h: nh } = this.nameSize(k);
     const [sx, sy] = SIDES[object.nameSide ?? "below"];
-    const small = this.small(n, zoom);
+    const small = this.small(n, k, zoom);
     if (!small && !object.nameSide && (type === "Polygon" || type === "MultiPolygon")) {
-      const { w, h } = this.screenSize(n, zoom);
+      const { w, h } = this.screenSize(n, k, zoom);
       if (w >= nw + 16 && h >= nh + 16) return { at: object.at, dx: 0, dy: 0 };
     }
     // What is drawn reaches this far beyond where the name hangs: a ring, half a band, nothing for a shape's box; at a corner, along the diagonal.
     const reach = (small || type === "Point" || type === "MultiPoint" ? RING : type === "LineString" || type === "MultiLineString" ? BAND / 2 : 0) * (sx && sy ? Math.SQRT1_2 : 1);
-    const box = this.objectBoxes.get(n)!, [lng, lat] = object.at;
+    const box = this.objectBoxes.get(n)![k], [lng, lat] = object.at;
     // Several points or a shape: beside their box. A ring or a line: beside its middle.
     const boxed = !small && type !== "Point" && type !== "LineString" && type !== "MultiLineString";
     const at: LngLat = boxed ? [sx < 0 ? box.west : sx > 0 ? box.east : lng, sy < 0 ? box.north : sy > 0 ? box.south : lat] : object.at;
     return { at, dx: sx * (reach + GAP + nw / 2), dy: sy * (reach + GAP + nh / 2) };
   }
 
-  /** The name's box at `zoom`, in pixels from n's position: what the camera keeps in view with the station (place()). */
-  private nameBox(n: number, zoom = this.map.getZoom()): Rect {
-    const p = this.namePlace(n, zoom), { w, h } = this.nameSize(), size = worldSize(zoom);
-    const a = MercatorCoordinate.fromLngLat(p.at), o = MercatorCoordinate.fromLngLat(this.trail.items[n].position!);
-    const x = (a.x - o.x) * size + p.dx, y = (a.y - o.y) * size + p.dy;
-    return { l: x - w / 2, t: y - h / 2, r: x + w / 2, b: y + h / 2 };
+  /**
+   * The box at `zoom` around the names of what station n is about, its
+   * objects that aren't secondary, in pixels from its position: what the
+   * camera keeps in view with the station (place()).
+   */
+  private namesBox(n: number, zoom = this.map.getZoom()): Rect {
+    const size = worldSize(zoom), o = MercatorCoordinate.fromLngLat(this.trail.items[n].position!);
+    const box: Rect = { l: Infinity, t: Infinity, r: -Infinity, b: -Infinity };
+    this.trail.items[n].objects.forEach((object, k) => {
+      if (object.secondary) return;
+      const p = this.namePlace(n, k, zoom), { w, h } = this.nameSize(k);
+      const a = MercatorCoordinate.fromLngLat(p.at);
+      const x = (a.x - o.x) * size + p.dx, y = (a.y - o.y) * size + p.dy;
+      box.l = Math.min(box.l, x - w / 2), box.t = Math.min(box.t, y - h / 2), box.r = Math.max(box.r, x + w / 2), box.b = Math.max(box.b, y + h / 2);
+    });
+    return box;
   }
 
-  private nameSize(): { w: number; h: number } {
-    return { w: parseFloat(this.nameEl.style.width) || 0, h: parseFloat(this.nameEl.style.height) || 0 };
+  /** The size of the k-th name as last painted (paintNames). */
+  private nameSize(k: number): { w: number; h: number } {
+    const el = this.names[k]?.el;
+    return { w: parseFloat(el?.style.width ?? "") || 0, h: parseFloat(el?.style.height ?? "") || 0 };
   }
 
-  /** Whether the selection's object's name is wholly on the map `padding` leaves. */
-  private nameInView(padding: Padding): boolean {
-    const el = this.map.getContainer(), n = this.selected, box = this.nameBox(n), o = this.map.project(this.trail.items[n].position!);
+  /** Whether the names namesBox() holds are wholly on the map `padding` leaves; so where the selection has no such object. */
+  private namesInView(padding: Padding): boolean {
+    const n = this.selected;
+    if (!this.trail.items[n].objects.some((o) => !o.secondary)) return true;
+    const el = this.map.getContainer(), box = this.namesBox(n), o = this.map.project(this.trail.items[n].position!);
     return o.x + box.l >= padding.left && o.x + box.r <= el.clientWidth - padding.right && o.y + box.t >= padding.top && o.y + box.b <= el.clientHeight - padding.bottom;
   }
 

@@ -71,9 +71,9 @@ const KNOWN = {
   theme: ["accent", "accentDark"],
   footer: ["logos", "text"],
   audio: ["voices", "rate", "say", "captions"],
-  station: ["id", "title", "shortTitle", "position", "fields", "images", "recordings", "credit", "object"],
+  station: ["id", "title", "shortTitle", "position", "fields", "images", "recordings", "credit", "objects"],
   recording: ["title", "file", "url", "lang"],
-  object: ["name", "nameSide", "geometry", "gone", "source"],
+  object: ["name", "nameSide", "geometry", "gone", "source", "secondary"],
   stationField: ["key", "label"],
   link: ["label", "url"],
   basemap: ["label", "style", "tiles", "tileSize", "maxzoom", "attribution", "source", "drawing", "paint"],
@@ -270,6 +270,7 @@ export function loadTrail(dir: string): SourceTrail {
     audio: readAudio(dir, dir, languages, manifest, (l) => title0[l] ?? title0[lang0] ?? "", spokenCaptions(images0)),
     recordings: readRecordings(dir, raw.recordings, "trail.json recordings", lang0, checks),
     credit: credit(raw.credit, "trail.json credit"),
+    objects: [],
   };
 
   const folders = stationFolders(dir);
@@ -292,10 +293,14 @@ export function loadTrail(dir: string): SourceTrail {
       fail(`${where} id`, `must be lower-case letters, digits and hyphens, and not "assets" (the build's own folder)`);
     const title = loc(s.title, `${where} title`, true);
     const images = readImages(sdir, s.images, where, checks);
-    if (s.object !== undefined) {
-      if (s.object?.source === undefined) unsourced.push(`station ${i + 1}'s object`);
-      sourceOf(s.object?.source, "objects", `${where} object.source`);
-    }
+    // One thing as `object`, the format's earlier form, would otherwise vanish from the map with no more than an unknown field's warning.
+    if (s.object !== undefined) fail(`${where} object`, `a station's objects are a list: "objects": [{ "name": …, "geometry": … }]`);
+    if (s.objects !== undefined && !Array.isArray(s.objects)) fail(`${where} objects`, `expected a list: [{ "name": …, "geometry": … }]`);
+    const rawObjects: any[] = Array.isArray(s.objects) ? s.objects : [];
+    rawObjects.forEach((o, k) => {
+      if (o?.source === undefined) unsourced.push(`station ${i + 1}'s objects[${k}]`);
+      sourceOf(o?.source, "objects", `${where} objects[${k}].source`);
+    });
     return {
       n: i + 1,
       id: String(id),
@@ -309,7 +314,7 @@ export function loadTrail(dir: string): SourceTrail {
       audio: readAudio(dir, sdir, languages, manifest, (l) => title[l] ?? title[lang0] ?? "", spokenCaptions(images)),
       recordings: readRecordings(sdir, s.recordings, `${where} recordings`, lang0, checks),
       credit: credit(s.credit, `${where} credit`),
-      ...(s.object === undefined ? {} : { object: readObject(s.object, `${where} object`, checks) }),
+      objects: rawObjects.map((o, k) => readObject(o, `${where} objects[${k}]`, checks)).filter((o) => o !== undefined),
     };
   });
 
@@ -355,7 +360,7 @@ export function loadTrail(dir: string): SourceTrail {
     ? routed.map((l) => ({ ...l, minutes: Math.round(((l.minutes! * stated) / derived) * 10) / 10 }))
     : routed;
   const minutes = publisherPace ? stated : derived === undefined ? undefined : Math.round(derived * 10) / 10;
-  const all = [...positions, ...(start?.position ? [start.position] : []), ...(end && end !== "start" && end.position ? [end.position] : []), ...routeLines(walked).flat(), ...stations.flatMap((s) => (s.object ? flatPositions(s.object.geometry.coordinates) : []))];
+  const all = [...positions, ...(start?.position ? [start.position] : []), ...(end && end !== "start" && end.position ? [end.position] : []), ...routeLines(walked).flat(), ...stations.flatMap((s) => s.objects.flatMap((o) => flatPositions(o.geometry.coordinates)))];
   const extent: [LngLat, LngLat] = [
     [Math.min(...all.map((c) => c[0])), Math.min(...all.map((c) => c[1]))],
     [Math.max(...all.map((c) => c[0])), Math.max(...all.map((c) => c[1]))],
@@ -600,8 +605,12 @@ function readLogos(dir: string, list: unknown, where: string, { loc, fail, unkno
 
 const OBJECT_DEPTH: Record<string, number> = { Point: 0, MultiPoint: 1, LineString: 1, MultiLineString: 2, Polygon: 2, MultiPolygon: 3 };
 
-/** A station's object (docs/design/trail-content.md, station.json): its name and a GeoJSON geometry. */
+/** One of a station's objects (docs/design/trail-content.md, Objects): its name and a GeoJSON geometry. */
 function readObject(o: any, where: string, { loc, fail, unknown }: Checks): StationObject | undefined {
+  if (!o || typeof o !== "object" || Array.isArray(o)) {
+    fail(where, `expected { "name": …, "geometry": … }`);
+    return undefined;
+  }
   unknown(o, "object", where);
   const name = loc(o?.name, `${where}.name`, true);
   const g = o?.geometry;
@@ -625,7 +634,8 @@ function readObject(o: any, where: string, { loc, fail, unknown }: Checks): Stat
   const geometry = { type: g.type, coordinates: g.coordinates } as StationObject["geometry"];
   const gone = o.gone === undefined ? undefined : loc(o.gone, `${where}.gone`, true);
   const side = o.nameSide === undefined || NAME_SIDES.includes(o.nameSide) ? (o.nameSide as NameSide | undefined) : (fail(`${where}.nameSide`, `expected one of ${NAME_SIDES.join(", ")}`), undefined);
-  return { name, geometry, at: nameAt(geometry), ...(side ? { nameSide: side } : {}), ...(gone ? { gone } : {}) };
+  if (o.secondary !== undefined && o.secondary !== true) fail(`${where}.secondary`, "expected true, or no field");
+  return { name, geometry, at: nameAt(geometry), ...(side ? { nameSide: side } : {}), ...(gone ? { gone } : {}), ...(o.secondary === true ? { secondary: true } : {}) };
 }
 
 /**

@@ -18,7 +18,9 @@ Item 0 is the trail itself with its overview, items 1..n are the stations in wal
 
 A station's marker stands where its sign stands. Visitors use the map to find the sign, not finding it frustrates, and the sign itself leads on to what it is about. That thing can lie elsewhere (a roof seen from the bridge the sign stands on), and a trail can give it as a shape, which the map draws (docs/design/trail-content.md, Objects). A second marker for the thing, as another trail's site has it, was judged wanting: the thing is not a dot. Where the thing is gone and the sign is all that remains, a mark like any other misleads, so it is drawn as gone, where it stood.
 
-The object's name is there to be read in full at a close zoom and to be taken for its own object's name, not a neighbour's. Further out, a name partly under a marker still shows that there is something to zoom in for. Its place is set per object in the trail's data and not searched for by the map: automatic placement pays on maps with more names than anyone can place, a trail has a few dozen objects, and an AI filling the folder can place each by looking.
+A station is often about several things. Drawn as one outline under one name ("Kirche St. Agatha, Pfarrhaus, Bunker"), they left the maintainer unable to tell which building was which; each thing has its own name. Some of what a station tells of lies beside its subject, the shed across the road from the villa, and drawn as the villa was, it weighed on the map as much. Such a thing is secondary (docs/design/trail-content.md, Objects): drawn only while its station is selected, as faint as other stations' objects, so the map gains no look to tell apart, and a lighter name tells it from theirs. The camera brings it into view as it does the neighbouring stations, as far as the station's scale allows, and doesn't zoom out for it (Camera).
+
+An object's name is there to be read in full at a close zoom and to be taken for its own object's name, not a neighbour's or another of its station's. Further out, a name partly under a marker still shows that there is something to zoom in for. Its place is set per object in the trail's data and not searched for by the map: automatic placement pays on maps with more names than anyone can place, a trail has a few dozen objects, and an AI filling the folder can place each by looking.
 
 ### The way's level
 
@@ -126,6 +128,7 @@ Which basemap opens is the trail's choice (docs/design/trail-content.md, trail.j
 - Whether the camera does what newcomers expect.
 - What visitors make of things that overlap, which rests on the maintainer's reading and not on a trial: a name partly under a marker, a station's marker partly or wholly under the selection's, an arrival point under a station's marker, the number of an unselected station under the visitor's dot.
 - Whether a station's shape reads as the thing to look at and its marker as where to stand, and whether a gone thing's outline reads as where something stood.
+- Whether a secondary object, as faint as other stations' objects and told apart by its lighter name alone, reads as part of the selected station.
 - Whether those who scan a code at each station, a new tab each time, mind tapping the locate button again.
 - The divider's limits per aspect ratio, almost certainly different for the map's side and the card's.
 - The scroll marker lies over the right end of a started recording's slider where that is at the screen's edge.

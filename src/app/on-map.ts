@@ -262,9 +262,9 @@ function pictogram(ctx: CanvasRenderingContext2D, kind: ArrivalKind, ink: string
   }
 }
 
-// --- the selection's object --------------------------------------------------
+// --- the selection's objects -------------------------------------------------
 
-/** The name of the selection's object, on the map beside its shape: no button, the station's marker is what is tapped. */
+/** The name of one of the selection's objects, on the map beside its shape: no button, the station's marker is what is tapped. */
 export function nameElement(): HTMLElement {
   const el = document.createElement("div");
   el.className = "object-name";
@@ -276,13 +276,14 @@ export function nameElement(): HTMLElement {
 /**
  * The name, in the selection's colour on a white halo, so it reads on map
  * and aerial alike; wrapped where it is long. A thing that is gone has what
- * became of it below, lighter.
+ * became of it below, lighter. A secondary thing's name is lighter and
+ * smaller, as the thing is drawn faint (docs/design/surface.md, Objects).
  */
-export function paintName(el: HTMLElement, name: string, gone?: string) {
+export function paintName(el: HTMLElement, name: string, gone?: string, secondary?: boolean) {
   const css = getComputedStyle(root);
   const canvas = el.querySelector("canvas")!;
   const family = css.getPropertyValue("--font");
-  const fonts = { name: `700 13px ${family}`, gone: `italic 500 12px ${family}` };
+  const fonts = { name: secondary ? `500 12px ${family}` : `700 13px ${family}`, gone: `italic 500 12px ${family}` };
   const MAX = 150, LINE = 16, HALO = 3;
   const measure = canvas.getContext("2d")!;
   const lines: { text: string; font: string }[] = [];

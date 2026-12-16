@@ -1207,7 +1207,7 @@ a[href^="tel:"] {
   border-left-color: var(--paper);
 }
 
-/* The selection's object's name (on-map.ts): under the markers, and no target. */
+/* The selection's objects' names (on-map.ts): under the markers, and no target. */
 .object-name {
   z-index: 0;
   pointer-events: none;
