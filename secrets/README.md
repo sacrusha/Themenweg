@@ -52,3 +52,9 @@ The server has to serve the folder's files as they are, and a folder's `index.ht
 Such servers often let browsers keep static files for long, up to a year, the pages included, and a browser that kept an older page asks for that build's files. So `src/dist-<target>/` keeps the `assets/` of every earlier build (the rest is replaced each time): whether it replaces the folder on the server or is copied over it, nothing a kept page asks for is missing. The folder's `.htaccess` asks Apache to have pages checked on every visit; a server that reads a folder's `.htaccess` but doesn't let it set headers answers the folder with error 500 because of it, and then the file goes (it says so itself).
 
 If the token leaks, roll it in the dashboard (API Tokens → ⋯ → Roll) and put the new value here.
+
+## .env — speech by ElevenLabs
+
+    ELEVENLABS_API_KEY=
+
+Read by `src/build/make-audio.py`, where a trail names an ElevenLabs voice (docs/design/trail-content.md, Making the speech); the environment's value goes before it. `npx -y @elevenlabs/cli@latest onboard init`, run in this folder, signs in and writes the file. The key spends the account's credits.

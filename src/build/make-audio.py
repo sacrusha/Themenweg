@@ -4,19 +4,23 @@
 For every text.<lang>.md in the trail folder (the trail's own and each
 station's) this writes audio.<lang>.mp3 beside it, from reading.<lang>.md
 in its place where there is one, spoken by a Microsoft
-neural voice through edge-tts (unofficial endpoint, no key; fine for a demo).
+neural voice through edge-tts (unofficial endpoint, no key; fine for a demo),
+or by an ElevenLabs voice where the trail names one for the language (better,
+and paid by the character; the key in secrets/README.md).
 
     pip install edge-tts
-    python src/build/make-audio.py [trail folder] [--lang de] [--force] [--dry-run]
+    python src/build/make-audio.py [trail folder] [--lang de] [--item 3] [--again TEXT] [--force] [--dry-run]
 
 Without a folder it uses THEMENWEG_TRAIL, as the build does, or the only one
-under trails/. It is incremental: a file is two parts, the intro (a
-station's number and title) and the rest, each spoken on its own and joined.
-audio.json in the trail folder records, for each file this script wrote, a
-hash of each part's words, where the intro ends, the file's size and hash,
+under trails/. It is incremental: a file is made of parts, the intro (a
+station's number and title) and the rest, with ElevenLabs a part for each of
+the text's sections, each spoken on its own and joined.
+audio.json in the trail folder records, for each file this script wrote, each
+part's place in it and a hash of its words, the file's size and hash,
 and the hash the site's check compares (source_hash). A part whose words are
 unchanged is kept from the file as it is, so a station's new number remakes
-only its intro. A file in a folder that was renamed is found by its hash. A
+only its intro. --again remakes the parts whose spoken words contain TEXT,
+where a voice got something wrong by chance. A file in a folder that was renamed is found by its hash. A
 file that audio.json does not list, or of another size than the one listed
 (a real recording put in the same slot), is never overwritten, even with
 --force unless --overwrite-recordings is also given.
@@ -25,7 +29,7 @@ Settings come from an optional "audio" object in trail.json, read by this
 script only (the site ignores it):
 
     "audio": {
-      "voices": { "de": "de-CH-LeniNeural" },   // per language; defaults below
+      "voices": { "de": "de-CH-LeniNeural" },   // per language; defaults below; "elevenlabs:<voice id>" for ElevenLabs
       "rate": "-5%",                            // speaking speed, edge-tts syntax,
                                                 // or { "de": "+8%" } per language
       "say": { "WWF": "W W F" },                // pronunciation: written -> spoken
@@ -46,7 +50,11 @@ import re
 import sys
 import tempfile
 import time
+import urllib.error
+import urllib.request
 from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
 
 DEFAULT_VOICES = {
     "de": "de-CH-LeniNeural",  # Swiss Standard German
@@ -63,6 +71,21 @@ DEFAULT_RATE = "-5%"
 # error: a file of fewer bytes than the text at 25 characters a second is cut short.
 MIN_BYTES_PER_CHAR = 6000 / 25
 BOM = "\ufeff"
+TITLE = "\ue000"  # stands before a section's title in the text as it is said
+
+ELEVEN = "elevenlabs:"
+# Half the price of eleven_v4, and hardly told apart from it in a listening test.
+ELEVEN_MODEL = "eleven_v4_turbo"
+# Its MP3 is 128 kbit/s, 44.1 kHz, mono: 16000 bytes a second, a frame 1152 samples.
+ELEVEN_BYTES_PER_S = 16000
+ELEVEN_SILENT_FRAME = bytes.fromhex("fffb90c4") + bytes(413)
+ELEVEN_FRAME_S = 1152 / 44100
+# Within one request the voice's pause before a section's title came out at anything from
+# 0.6 to 1.3 s, short for a listener who doesn't see the title. So each section is a request
+# of its own, and the pauses are set here. Two joined files are 0.2 s of silence apart by themselves.
+PAUSE_AFTER_INTRO = 1.0
+PAUSE_BEFORE_TITLE = 1.5
+ELEVEN_EDGES = 0.2
 
 
 def read_json(path: Path) -> dict:
@@ -71,18 +94,17 @@ def read_json(path: Path) -> dict:
 
 def find_trail(arg: str | None) -> Path:
     """The folder: the argument (a name under trails/ or demo/, or a path from here), else THEMENWEG_TRAIL (a name, or a path from the repository, as the build reads it), else the only trail under trails/, else the demo's."""
-    repo = Path(__file__).resolve().parents[2]
     env = os.environ.get("THEMENWEG_TRAIL")
-    name, base = (arg, Path.cwd()) if arg else (env, repo)
+    name, base = (arg, Path.cwd()) if arg else (env, REPO)
     if name:
         is_name = Path(name).name == name and name not in (".", "..")
-        named = [p for p in (repo / "trails" / name, repo / "demo" / name) if is_name and p.exists()]
+        named = [p for p in (REPO / "trails" / name, REPO / "demo" / name) if is_name and p.exists()]
         d = named[0] if named else (base / name).resolve()
     else:
-        found = [p for p in (repo / "trails").glob("*") if (p / "trail.json").exists()]
+        found = [p for p in (REPO / "trails").glob("*") if (p / "trail.json").exists()]
         if len(found) > 1:
             sys.exit(f"Several trails under trails/ ({len(found)}): name one.")
-        found = found or [p for p in (repo / "demo").glob("*") if (p / "trail.json").exists()]
+        found = found or [p for p in (REPO / "demo").glob("*") if (p / "trail.json").exists()]
         if len(found) != 1:
             sys.exit("No trail under trails/: name one.")
         d = found[0]
@@ -171,14 +193,14 @@ def html_spoken(t: str) -> str:
 
 
 def plain(md: str) -> str:
-    """The text as it is said: HTML and Markdown reduced to sentences."""
+    """The text as it is said: HTML and Markdown reduced to sentences, TITLE before each heading."""
     t = html_spoken(md.replace(BOM, ""))
     t = re.sub(r"^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$", "", t, flags=re.M)  # thematic breaks: a pause, not a word
     t = re.sub(r"^[ \t]*(?:!\[[^\]]*\]\([^)]*\)[ \t]*)+$", "", t, flags=re.M)  # pictures the text places: shown, not said
     t = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", t)  # links: their text
     t = re.sub(r"(\*\*|__)(.+?)\1", r"\2", t)  # bold
     t = re.sub(r"(\*|_)(.+?)\1", r"\2", t)  # emphasis
-    t = re.sub(r"^#+\s*", "", t, flags=re.M)
+    t = re.sub(r"^#+\s*", TITLE, t, flags=re.M)
     t = re.sub(r"[ \t]+", " ", t)
     return re.sub(r"\n{2,}", "\n\n", t).strip()
 
@@ -230,27 +252,36 @@ def run_on_short_openers(text: str) -> str:
     return "\n\n".join(join(par) for par in text.split("\n\n"))
 
 
-def spoken(n: int, title: str, md: str, lang: str, say: dict[str, str], captions: list[str]) -> tuple[str, str]:
-    """The intro (for a station: its number and title; item 0: its title); and the rest: the text, and the captions where they are spoken.
+def spoken(n: int, title: str, md: str, lang: str, say: dict[str, str], captions: list[str], eleven: bool) -> list[tuple[str, float]]:
+    """The parts of an item as they are said, each with the pause to set before it.
 
-    German: "Hier ist Station zwei: Title." The number is a word because German
-    reads "2." as an ordinal ("zweiter"). The title stays in the one sentence
-    with German words before it, because the multilingual German voice decides
-    its language sentence by sentence and a short title of its own ("Alte
-    Riesen.") can come out English.
+    The first is the intro (for a station: its number and title; item 0: its
+    title); then the text, and the captions where they are spoken: with
+    ElevenLabs a part for each section, with edge-tts one for all of it.
+
+    German with edge-tts: "Hier ist Station zwei: Title." The number is a word
+    because German reads "2." as an ordinal ("zweiter"). The title stays in the
+    one sentence with German words before it, because the multilingual German
+    voice decides its language sentence by sentence and a short title of its own
+    ("Alte Riesen.") can come out English. ElevenLabs is told the language, and
+    reads "Station 2." right.
     """
     if not n:
         head = f"{title}."
-    elif lang == "de":
+    elif lang == "de" and not eleven:
         head = f"Hier ist {STATION_WORD['de']} {german_number(n)}: {title}."
     else:
         head = f"{STATION_WORD.get(lang, 'Station')} {n}. {title}."
     body = "\n\n".join([plain(md), *map(plain, captions)])
-    if lang == "de":
-        body = run_on_short_openers(body)
+    if eleven:
+        opening, *sections = body.split(TITLE)
+        parts = [(head, 0.0), (opening, PAUSE_AFTER_INTRO), *((s, PAUSE_BEFORE_TITLE) for s in sections)]
+    else:
+        body = body.replace(TITLE, "")
+        parts = [(head, 0.0), (run_on_short_openers(body) if lang == "de" else body, 0.0)]
     for written, said in say.items():
-        head, body = head.replace(written, said), body.replace(written, said)
-    return head, body
+        parts = [(words.replace(written, said), pause) for words, pause in parts]
+    return [(words.strip(), pause) for words, pause in parts if words.strip()]
 
 
 def sha(data: str | bytes) -> str:
@@ -350,6 +381,56 @@ async def synth(text: str, voice: str, rate: str, out: Path) -> bytes:
     raise RuntimeError(f"{out}: {last}")
 
 
+def eleven_key() -> str:
+    """From the environment, or secrets/.env, where ElevenLabs's own sign-in writes it."""
+    env = REPO / "secrets" / ".env"
+    lines = env.read_text(encoding="utf-8-sig").splitlines() if env.exists() else []
+    found = os.environ.get("ELEVENLABS_API_KEY") or next(
+        (v.strip().strip("\"'") for k, _, v in (line.partition("=") for line in lines) if k.strip() == "ELEVENLABS_API_KEY"), "")
+    return found or sys.exit("No ELEVENLABS_API_KEY in the environment or in secrets/.env (secrets/README.md)")
+
+
+def bare_mp3(mp3: bytes) -> bytes:
+    """Without its ID3 tag and its Info frame, which gives this stream's length and would be taken for the joined file's."""
+    if mp3[:3] == b"ID3":
+        mp3 = mp3[10 + sum((b & 0x7F) << 7 * (3 - i) for i, b in enumerate(mp3[6:10])):]
+    if mp3[:2] != ELEVEN_SILENT_FRAME[:2] or mp3[2] & 0xFD != ELEVEN_SILENT_FRAME[2]:  # but for the padding bit
+        raise RuntimeError("ElevenLabs answered with something other than the MP3 asked for")
+    return mp3[417 + (mp3[2] >> 1 & 1):] if mp3[21:25] in (b"Info", b"Xing") else mp3
+
+
+def synth_eleven(text: str, voice: str, lang: str, before: str) -> tuple[bytes, int]:
+    """One part spoken by ElevenLabs, and the credits it cost. The paragraph before it goes
+    along unspoken and free, which keeps a short title in its language. The one after it
+    could too, but then the part ends in up to half a second more silence."""
+    body = {"text": text, "model_id": ELEVEN_MODEL, "language_code": lang}
+    if before:
+        body["previous_text"] = before.split("\n\n")[-1]
+    req = urllib.request.Request(
+        f"https://api.elevenlabs.io/v1/text-to-speech/{voice}?output_format=mp3_44100_128",
+        data=json.dumps(body).encode("utf-8"), headers={"xi-api-key": eleven_key(), "Content-Type": "application/json"})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=300) as r:
+                data, cost = bare_mp3(r.read()), int(r.headers.get("character-cost") or 0)
+            break
+        except urllib.error.HTTPError as e:
+            if attempt == 2 or (e.code != 429 and e.code < 500):
+                sys.exit(f"\nElevenLabs: {e.code} {e.read()[:400].decode('utf-8', 'replace')}")
+        except OSError as e:
+            if attempt == 2:
+                sys.exit(f"\nElevenLabs: {e}")
+        time.sleep(5 * (attempt + 1))
+    if len(data) < len(text) * ELEVEN_BYTES_PER_S / 25:
+        sys.exit(f"\nElevenLabs: audio cut short, {len(data)} bytes for {len(text)} characters")
+    return data, cost
+
+
+def silence(seconds: float) -> bytes:
+    """Between two ElevenLabs parts, what it takes for a pause of this length."""
+    return ELEVEN_SILENT_FRAME * round(max(0.0, seconds - ELEVEN_EDGES) / ELEVEN_FRAME_S)
+
+
 async def write(data: bytes, out: Path) -> None:
     """The file put in place, written in the part folder first: a dev server watching
     the trail folder re-reads its audio on every change, and on Windows a file it
@@ -432,7 +513,9 @@ async def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("trail", nargs="?", help="trail folder (name under trails/ or demo/, or path)")
     ap.add_argument("--lang", action="append", help="only this language (repeatable)")
-    ap.add_argument("--force", action="store_true", help="regenerate files whose source is unchanged")
+    ap.add_argument("--item", type=int, action="append", help="only this item: a station's number, 0 for the overview (repeatable)")
+    ap.add_argument("--again", metavar="TEXT", help="speak again the parts whose spoken words contain TEXT")
+    ap.add_argument("--force", action="store_true", help="regenerate files whose source is unchanged (with ElevenLabs, at its price)")
     ap.add_argument("--overwrite-recordings", action="store_true", help="also replace files not made by this script")
     ap.add_argument("--dry-run", action="store_true", help="print what would be spoken, write nothing")
     args = ap.parse_args()
@@ -482,6 +565,8 @@ async def main() -> None:
 
     jobs = []
     for n, folder, meta in items:
+        if args.item and n not in args.item:
+            continue
         data = read_json(folder / meta) if n else cfg
         titles = data.get("title", {})
         for lang in run_langs:
@@ -501,8 +586,9 @@ async def main() -> None:
             caps = [c.strip() for im in data.get("images", []) if (c := (im.get("caption") or {}).get(lang, "")).strip()] \
                 if audio.get("captions") and md_file != reading else []
             digest = source_hash(title, md, caps)
-            rate_l = rate_for(lang)
-            head, body = spoken(n, title, md, lang, say_for(say, lang), caps)
+            eleven = voice.startswith(ELEVEN)
+            rate_l = None if eleven else rate_for(lang)  # ElevenLabs's v4 has no speed setting
+            parts = spoken(n, title, md, lang, say_for(say, lang), caps, eleven)
             entry = files.get(key)
             moved = False
             if entry is None and out.exists() and (old := moved_from.get(sha(out.read_bytes()))):
@@ -515,39 +601,50 @@ async def main() -> None:
                     unlist.add(key)
                 continue
             same = made and entry.get("voice") == voice and entry.get("rate") == rate_l and not args.force
-            keep_head = same and entry.get("head") == sha(head)
-            keep_body = same and entry.get("body") == sha(body)
-            if keep_head and keep_body:
+            have = {p["words"]: p for p in entry.get("parts", [])} if same else {}
+            kept = [None if args.again and args.again in words else have.get(sha(words)) for words, _ in parts]
+            if all(kept) and [p["words"] for p in kept] == [p["words"] for p in entry["parts"]]:
                 print(f"  {'moved ' if moved else 'fresh '} {key}")
                 if moved or entry.get("source") != digest:
                     made_now[key] = {**entry, "source": digest}
                 continue
-            if entry is None or "intro" not in entry:  # where the intro ends isn't known: made again whole
-                keep_head = keep_body = False
-            intro = entry["intro"] if keep_head or keep_body else 0
-            jobs.append((key, out, head, body, voice, rate_l, digest, keep_head, keep_body, intro))
+            jobs.append((key, out, lang, parts, kept, voice, rate_l, digest))
 
-    for key, out, head, body, voice, rate_l, digest, keep_head, keep_body, intro in jobs:
-        part = " (intro)" if keep_body else " (after the intro)" if keep_head else ""
+    to_pay = spent = 0
+    for key, out, lang, parts, kept, voice, rate_l, digest in jobs:
+        eleven = voice.startswith(ELEVEN)
+        new = [words for (words, _), k in zip(parts, kept) if not k]
+        to_pay += sum(map(len, new)) if eleven else 0
+        part = f" ({len(new)} of {len(parts)} parts)" if len(new) < len(parts) else ""
         if args.dry_run:
-            said = [t for t, kept in ((head, keep_head), (body, keep_body)) if not kept]
-            print(f"--- {key}{part} ({voice}, {rate_l})\n" + "\n\n".join(said) + "\n")
+            print(f"--- {key}{part} ({voice}{'' if eleven else f', {rate_l}'})\n" + "\n\n".join(new) + "\n")
             continue
         print(f"  speak  {key}{part} ({voice}) ...", end=" ", flush=True)
-        old = out.read_bytes() if keep_head or keep_body else b""
-        head_b = old[:intro] if keep_head else trim_intro(await synth(head, voice, rate_l, out))
-        body_b = old[intro:] if keep_body else await synth(body, voice, rate_l, out) if body else b""
-        mp3 = head_b + body_b
+        old = out.read_bytes() if any(kept) else b""
+        mp3, placed = b"", []
+        for i, ((words, pause), k) in enumerate(zip(parts, kept)):
+            if k:
+                data = old[k["at"]:k["at"] + k["bytes"]]
+            elif eleven:
+                data, cost = synth_eleven(words, voice.removeprefix(ELEVEN), lang, parts[i - 1][0] if i else "")
+                spent += cost
+            else:
+                data = await synth(words, voice, rate_l, out)
+                data = data if i else trim_intro(data)
+            if eleven and i:
+                mp3 += silence(pause)
+            placed.append({"words": sha(words), "at": len(mp3), "bytes": len(data)})
+            mp3 += data
         await write(mp3, out)
-        made_now[key] = {"source": digest, "voice": voice, "rate": rate_l, "head": sha(head), "body": sha(body),
-                         "intro": len(head_b), "sha": sha(mp3), "bytes": len(mp3)}
+        made_now[key] = {"source": digest, "voice": voice, "rate": rate_l, "parts": placed, "sha": sha(mp3), "bytes": len(mp3)}
         print(f"{len(mp3) // 1024} KB")
         # Saved after each file, so an interrupted run keeps what it made.
         save()
     if (unlist or made_now) and not args.dry_run:
         save()
 
-    print(f"{len(jobs)} file(s) {'to make' if args.dry_run else 'made'}.")
+    print(f"{len(jobs)} file(s) {'to make' if args.dry_run else 'made'}."
+          + (f" ElevenLabs: {to_pay} characters" + ("." if args.dry_run else f", {spent} credits.") if to_pay else ""))
 
 
 if __name__ == "__main__":
