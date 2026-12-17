@@ -20,7 +20,8 @@ part's place in it and a hash of its words, the file's size and hash,
 and the hash the site's check compares (source_hash). A part whose words are
 unchanged is kept from the file as it is, so a station's new number remakes
 only its intro. --again remakes the parts whose spoken words contain TEXT,
-where a voice got something wrong by chance. A file in a folder that was renamed is found by its hash. A
+where a voice got something wrong by chance: in every item, unless --item
+names one. A file in a folder that was renamed is found by its hash. A
 file that audio.json does not list, or of another size than the one listed
 (a real recording put in the same slot), is never overwritten, even with
 --force unless --overwrite-recordings is also given.
@@ -82,7 +83,8 @@ ELEVEN_SILENT_FRAME = bytes.fromhex("fffb90c4") + bytes(413)
 ELEVEN_FRAME_S = 1152 / 44100
 # Within one request the voice's pause before a section's title came out at anything from
 # 0.6 to 1.3 s, short for a listener who doesn't see the title. So each section is a request
-# of its own, and the pauses are set here. Two joined files are 0.2 s of silence apart by themselves.
+# of its own, and the pauses are set here, to within some 0.3 s: two joined files are 0.2 to
+# 0.5 s of silence apart by themselves, and the least of it is counted.
 PAUSE_AFTER_INTRO = 1.0
 PAUSE_BEFORE_TITLE = 1.5
 ELEVEN_EDGES = 0.2
