@@ -25,6 +25,7 @@ Versions 1 to 5 are built: docs/backlog.done.
 ## Later, unordered
 
 - Report a problem: a failure on a visitor's phone reaches nobody today (docs/design/robustness.md). The maintainer accepts a report link in principle, and at first it could go directly to GitHub as an issue, which needs an account and is public: that limits who reports and what a report can carry (no position).
+- A station opened on a raster map is blurred: `close()` in src/app/map.ts stops at the basemap's `maxzoom` so that its tiles aren't enlarged, but MapLibre takes 256 px tiles one level above the map's own zoom, so the Landeskarte (tiles to 17) is already drawn at twice its size at map zoom 17 (measured on a trail in Birr: 0.40 m a pixel from tiles of 0.81). Sharp would be one level further out, which every trail with such a basemap would show at every station; that is to be looked at on a phone before it is chosen.
 - Wildlife integration: bird watching, sightings, species information.
 - Seasonal content: what is to be seen now (a bird's arrival in spring, the weeks a flower carpets a slope). Closures, keys, opening days and events need the same validity in time (docs/catalogue.md, Opening hours, keys, closures, events).
 - Notices: "Placard missing, will be replaced in spring." The ground differs from the card for a while; a notice can concern a station, a leg or the whole trail. Thoughts on placement, a start for whoever designs it: below an optional scroll a notice is as good as hidden; the space above the card takes an inserted line without touching the head's design.
